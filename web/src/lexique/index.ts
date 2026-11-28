@@ -131,6 +131,11 @@ export const L = {
       PSE: 'présidents de séance',
       PAN: 'président de l’Assemblée nationale',
     } as Record<string, string>,
+    causesUn: {
+      MG: 'membre du gouvernement',
+      PSE: 'président de séance',
+      PAN: 'président de l’Assemblée nationale',
+    } as Record<string, string>,
     nonVotantsNote:
       'Un non-votant n’est pas compté comme une abstention. Le nombre de non-votants est celui publié par l’Assemblée nationale.',
     parmiNonVotants: 'Parmi les non-votants :',

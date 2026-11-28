@@ -212,20 +212,20 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
         <fieldset class="border-t border-line py-3">
           <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.periode }}</legend>
           <div class="clear-both flex gap-2">
-            <label class="flex-1 text-xs text-ink-2">
+            <label class="min-w-0 flex-1 text-xs text-ink-2">
               {{ L.scrutins.du }}
               <input
                 type="date"
-                class="mt-1 w-full rounded-md border border-line px-2 py-1.5 text-xs"
+                class="mt-1 w-full min-w-0 rounded-md border border-line px-1.5 py-1.5 text-xs"
                 :value="filtres.dateDebut ?? ''"
                 @change="maj({ du: ($event.target as HTMLInputElement).value })"
               >
             </label>
-            <label class="flex-1 text-xs text-ink-2">
+            <label class="min-w-0 flex-1 text-xs text-ink-2">
               {{ L.scrutins.au }}
               <input
                 type="date"
-                class="mt-1 w-full rounded-md border border-line px-2 py-1.5 text-xs"
+                class="mt-1 w-full min-w-0 rounded-md border border-line px-1.5 py-1.5 text-xs"
                 :value="filtres.dateFin ?? ''"
                 @change="maj({ au: ($event.target as HTMLInputElement).value })"
               >

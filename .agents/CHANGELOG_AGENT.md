@@ -230,3 +230,11 @@
 **Vérifié** : 4 tests réussis, `ruff check .` propre. **Non vérifié** : aucune exécution réelle du workflow ni de `wrangler deploy` ; durée du téléchargement de ~10 000 fichiers (16 en parallèle) non mesurée ; comportement du repli SPA de Cloudflare sur un `fetch` (doc : seules les navigations reçoivent `index.html`).
 
 **Points d'attention** : la reprise suppose que le site en ligne a été publié par `sync.yml` (manifeste présent) ; si le schéma de données change (`v2`), le front et les données doivent évoluer ensemble, donc par `sync.yml`.
+
+### 2026-11-22 — Front : vérification du rendu (Chrome headless) et corrections
+
+**Ce qui a été fait** : site lancé en local avec les vraies données (`web/public/data/v1`), captures de Accueil, Scrutins, Fiche scrutin, Fiche groupe, Comparateur ; corrections de trois défauts : (1) champs de date du filtre « Période » qui débordaient de la carte de filtres ; (2) « 1 présidents de séance » → accord au singulier (`L.scrutin.causesUn`) ; (3) Comparateur : deux groupes portent le sigle « UDR » (identifiants différents), le libellé ou l'identifiant est ajouté quand un sigle est dupliqué.
+
+**Vérifié** : `vue-tsc`, `eslint`, `vitest` (30), `vite build` réussis ; rendu contrôlé sur les captures ci-dessus.
+
+**Ce qui n'est PAS couvert** : Statistiques, Qualité, Méthodologie, Groupes non relues sur capture ; rendu mobile non fiable en headless (fenêtre minimale supérieure à 390 px), menu burger non vu ; Safari et Firefox ; tests de composants ; parcours clavier / lecteur d'écran.

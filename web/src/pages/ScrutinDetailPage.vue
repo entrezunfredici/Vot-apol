@@ -191,7 +191,7 @@ function infosGroupe(id: string | null): { sigle: string | null; libelle: string
             v-for="([code, n], i) in causes"
             :key="code"
           >
-            <strong>{{ nombre(n) }}</strong> {{ L.scrutin.causes[code] ?? code }}<template v-if="i < causes.length - 1">, </template>
+            <strong>{{ nombre(n) }}</strong> {{ (n === 1 ? L.scrutin.causesUn[code] : L.scrutin.causes[code]) ?? code }}<template v-if="i < causes.length - 1">, </template>
           </template>.
         </p>
         <p class="mt-3 text-xs leading-relaxed text-ink-2">{{ L.scrutin.nonVotantsNote }}</p>
