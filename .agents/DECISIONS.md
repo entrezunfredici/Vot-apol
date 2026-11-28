@@ -204,3 +204,10 @@ Sur plusieurs scrutins : afficher la répartition brute (nombre de scrutins par 
 | Sujet | Options | Critère de décision |
 |-------|---------|---------------------|
 | *(aucune)* | Le format des votes individuels est tranché (dans `scrutins/<id>.json`, voir la décision du 2026-11-18). | |
+
+## 2026-11-28 — Front : filtre par groupe, graphiques, thème sombre
+
+- **Filtre par groupe sans toucher à l'export** : l'historique `groupes/<id>.json` (≈ 0,9 Mo, chargé à la demande) porte déjà la position par scrutin ; l'ajouter à l'index aurait alourdi chaque visite et changé le contrat.
+- **Graphiques sans dépendance**, en petits multiples plutôt qu'empilés : la lecture ne repose pas sur la seule distinction vert / rouge.
+- **Thème sombre par `light-dark()`** : une seule définition de chaque couleur. Choix explicite stocké dans `localStorage`.
+- **Seuil du menu complet à 1280 px** (écart à la règle « rupture à 768 px » pour le seul en-tête) : six liens, la recherche et deux boutons ne tiennent pas en dessous. À revoir si l'on préfère raccourcir l'en-tête.

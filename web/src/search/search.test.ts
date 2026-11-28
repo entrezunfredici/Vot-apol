@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { Categorie, LigneIndex, Resultat } from '../data'
+import type { Categorie, LigneGroupe, LigneIndex, Resultat } from '../data'
 import {
   appliquerFiltres,
   compterFiltresActifs,
   creerRecherche,
+  filtrerParGroupe,
   FILTRES_VIDES,
   numerosDePage,
   paginer,
@@ -100,5 +101,21 @@ describe('recherche', () => {
   })
   it('retrouve un scrutin par son numéro', () => {
     expect(recherche.chercher('489')?.has('VTANR5L17V489')).toBe(true)
+  })
+})
+
+describe('filtrerParGroupe', () => {
+  const lignes = ['A', 'B', 'C'].map((id) => ({ id }) as LigneIndex)
+  const historique = [
+    { scrutin_id: 'A', position: 'pour' },
+    { scrutin_id: 'B', position: 'aucune' },
+  ] as LigneGroupe[]
+
+  it('sans position : les scrutins où le groupe est identifié', () => {
+    expect(filtrerParGroupe(lignes, historique).map((l) => l.id)).toEqual(['A', 'B'])
+  })
+  it('avec position : seulement les scrutins de cette position majoritaire', () => {
+    expect(filtrerParGroupe(lignes, historique, 'pour').map((l) => l.id)).toEqual(['A'])
+    expect(filtrerParGroupe(lignes, historique, 'contre')).toEqual([])
   })
 })

@@ -13,26 +13,28 @@
   --font-sans: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-bg: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-surface-alt: #eef1f5;
-  --color-line: #e1e5eb;
-  --color-ink: #161a20;
-  --color-ink-2: #555e6b;
-  --color-ink-3: #6b7482; /* #8A93A3 de la maquette (3,0:1) relevé pour atteindre 4,5:1 sur fond blanc */
-  --color-accent: #1f4e79;
-  --color-accent-600: #17395a;
-  --color-accent-100: #e8eef5;
-  --color-accent-50: #f3f6fa;
+  --color-bg: light-dark(#f6f7f9, #0f1216);
+  --color-surface: light-dark(#ffffff, #171b21);
+  --color-surface-alt: light-dark(#eef1f5, #232932);
+  --color-line: light-dark(#e1e5eb, #2e353f);
+  --color-ink: light-dark(#161a20, #eceef2);
+  --color-ink-2: light-dark(#555e6b, #b6bdc9);
+  --color-ink-3: light-dark(#6b7482, #949dab); /* #8A93A3 de la maquette (3,0:1) relevé pour atteindre 4,5:1 sur fond blanc */
+  --color-accent: light-dark(#1f4e79, #8dbbe8);
+  --color-accent-600: light-dark(#17395a, #b3d1f0);
+  --color-accent-100: light-dark(#e8eef5, #1f2f41);
+  --color-accent-50: light-dark(#f3f6fa, #18232f);
 
-  --color-pour: #1a7f4b;
-  --color-pour-bg: #e7f5ec;
-  --color-contre: #b42318;
-  --color-contre-bg: #fbeae8;
-  --color-abstention: #5b6472;
-  --color-abstention-bg: #eef0f3;
-  --color-nonvotant: #7c5295;
-  --color-nonvotant-bg: #f2ebf6;
+  --color-pour: light-dark(#197a48, #5fd39a); /* #1a7f4b de la maquette (4,47:1 sur pour-bg) foncé */
+  --color-pour-bg: light-dark(#e7f5ec, #12301f);
+  --color-contre: light-dark(#b42318, #ff8f85);
+  --color-contre-bg: light-dark(#fbeae8, #3a1b18);
+  --color-abstention: light-dark(#5b6472, #b3bcc9);
+  --color-abstention-bg: light-dark(#eef0f3, #262c35);
+  --color-nonvotant: light-dark(#7c5295, #c9a3e0);
+  --color-nonvotant-bg: light-dark(#f2ebf6, #2e2138);
+
+  --color-on-accent: light-dark(#ffffff, #0f1216);
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -42,6 +44,16 @@
 }
 
 @layer base {
+  /* Le thème suit le système, sauf choix explicite du visiteur (src/theme.ts). */
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
   html {
     background: var(--color-bg);
     color: var(--color-ink);
@@ -86,7 +98,7 @@
   .btn-primary {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-accent);
   }
   .btn-primary:hover {
     background: var(--color-accent-600);

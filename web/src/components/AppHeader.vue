@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { URL_CODE_SOURCE } from '../config'
 import { L } from '../lexique'
+import { basculerTheme, theme } from '../theme'
 
 const route = useRoute()
 const router = useRouter()
@@ -43,13 +44,13 @@ function actif(to: string): boolean {
     >
       {{ L.nav.allerAuContenu }}
     </a>
-    <div class="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 md:h-[72px] md:flex-nowrap md:px-10 md:py-0">
+    <div class="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 md:px-10 xl:h-[72px] xl:flex-nowrap xl:py-0">
       <RouterLink
         to="/"
         class="flex shrink-0 items-center gap-2.5 text-ink no-underline hover:no-underline"
       >
         <span
-          class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent font-mono text-sm font-extrabold text-white"
+          class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent font-mono text-sm font-extrabold text-on-accent"
           aria-hidden="true"
         >V</span>
         <span class="text-[17px] font-extrabold tracking-tight">{{ L.marque }}</span>
@@ -57,7 +58,7 @@ function actif(to: string): boolean {
 
       <button
         type="button"
-        class="btn ml-auto md:hidden"
+        class="btn ml-auto xl:hidden"
         :aria-expanded="menuOuvert"
         aria-controls="navigation"
         :aria-label="menuOuvert ? L.nav.fermerMenu : L.nav.ouvrirMenu"
@@ -112,28 +113,28 @@ function actif(to: string): boolean {
 
       <div
         id="navigation"
-        class="w-full flex-col gap-4 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-between"
+        class="w-full flex-col gap-4 xl:flex xl:w-auto xl:flex-1 xl:flex-row xl:items-center xl:justify-between"
         :class="menuOuvert ? 'flex' : 'hidden'"
       >
         <nav
           :aria-label="L.nav.principale"
-          class="flex flex-col gap-1 md:flex-row md:items-center md:gap-7"
+          class="flex flex-col gap-1 xl:flex-row xl:items-center xl:gap-5"
         >
           <RouterLink
             v-for="lien in liens"
             :key="lien.to"
             :to="lien.to"
-            class="border-b-2 py-2 text-sm font-semibold no-underline hover:no-underline"
+            class="border-b-2 py-2 whitespace-nowrap text-sm font-semibold no-underline hover:no-underline"
             :class="actif(lien.to) ? 'border-accent text-accent' : 'border-transparent text-ink-2 hover:text-ink'"
             :aria-current="actif(lien.to) ? 'page' : undefined"
           >
             {{ lien.label }}
           </RouterLink>
         </nav>
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-4 xl:min-w-0 xl:flex-nowrap">
           <form
             role="search"
-            class="flex min-w-[260px] items-center gap-2 rounded-lg border border-line bg-bg px-3 py-1.5"
+            class="flex min-w-[260px] items-center gap-2 xl:min-w-0 rounded-lg border border-line bg-bg px-3 py-1.5"
             @submit.prevent="lancerRecherche"
           >
             <label
@@ -173,7 +174,7 @@ function actif(to: string): boolean {
           </form>
           <a
             :href="URL_CODE_SOURCE"
-            class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-2"
+            class="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-ink-2"
             rel="noopener"
           >
             <svg
@@ -192,6 +193,38 @@ function actif(to: string): boolean {
             </svg>
             {{ L.nav.codeSource }}
           </a>
+          <button
+            type="button"
+            class="btn px-2.5"
+            :aria-label="theme === 'dark' ? L.nav.modeClair : L.nav.modeSombre"
+            :title="theme === 'dark' ? L.nav.modeClair : L.nav.modeSombre"
+            @click="basculerTheme"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <template v-if="theme === 'dark'">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="4"
+                />
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5" />
+              </template>
+              <path
+                v-else
+                d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
+              />
+            </svg>
+          </button>
         </div>
       </div>
     </div>

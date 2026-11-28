@@ -18,6 +18,8 @@ export const L = {
     ouvrirMenu: 'Ouvrir le menu',
     fermerMenu: 'Fermer le menu',
     allerAuContenu: 'Aller au contenu',
+    modeSombre: 'Passer en mode sombre',
+    modeClair: 'Passer en mode clair',
   },
   etat: {
     prevueTitre: 'Cette page arrive bientôt',
@@ -190,6 +192,24 @@ export const L = {
     typeVote: 'Type de vote',
     natureVote: 'Nature du vote',
     natureADeduire: 'Nature déduite du titre officiel, à vérifier.',
+  },
+  filtreGroupe: {
+    titre: 'Position d’un groupe',
+    groupe: 'Groupe',
+    tous: 'Aucun groupe choisi',
+    position: 'Position majoritaire',
+    toutes: 'Toutes',
+    note: 'Ne retient que les scrutins où le groupe est identifié dans la source.',
+  },
+  chronologie: {
+    titre: 'Évolution dans le temps',
+    note: 'Nombre de scrutins par mois, selon la position majoritaire du groupe. Le nombre de scrutins varie beaucoup d’un mois à l’autre : comparez chaque série au total. Tous les scrutins du groupe sont comptés, quels que soient les filtres de l’historique.',
+    total: 'Tous les scrutins',
+    aucune: 'Sans position majoritaire',
+    aide: (max: string) =>
+      `Même échelle pour tous les graphiques (de 0 à ${max} scrutins). Survolez ou touchez un mois pour lire ses chiffres.`,
+    tableau: 'Voir les chiffres en tableau',
+    colMois: 'Mois',
   },
   groupes: {
     titre: 'Groupes politiques',

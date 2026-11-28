@@ -6,13 +6,24 @@ import ErrorPanel from '../components/ErrorPanel.vue'
 import ScrutinRow from '../components/ScrutinRow.vue'
 import SkeletonRows from '../components/SkeletonRows.vue'
 import { useAsync } from '../composables/useAsync'
-import { chargerIndexComplet, type Categorie, type Resultat } from '../data'
+import {
+  chargerGroupe,
+  chargerGroupes,
+  chargerIndexComplet,
+  etiquetteGroupe,
+  type Categorie,
+  type GroupeListe,
+  type LigneGroupe,
+  type PositionMajoritaireValeur,
+  type Resultat,
+} from '../data'
 import { nombre } from '../format'
 import { L, libelleCategorie, libelleResultat } from '../lexique'
 import {
   appliquerFiltres,
   compterFiltresActifs,
   creerRecherche,
+  filtrerParGroupe,
   numerosDePage,
   paginer,
   trier,
@@ -38,6 +49,7 @@ const CATEGORIES: Categorie[] = [
 ]
 const RESULTATS: Resultat[] = ['adopte', 'rejete']
 const TRIS: Tri[] = ['recent', 'ancien', 'numero']
+const POSITIONS: PositionMajoritaireValeur[] = ['pour', 'contre', 'abstention', 'aucune']
 
 const route = useRoute()
 const router = useRouter()
@@ -104,6 +116,41 @@ function reinitialiser(): void {
   void router.replace({ query: {} })
 }
 
+// --- Filtre par groupe : l'index ne porte pas les groupes, on lit l'historique du groupe choisi ----
+
+// La liste des groupes ne bloque jamais la page : sans elle, le filtre n'est pas proposé.
+const groupes = shallowRef<Map<string, GroupeListe> | null>(null)
+void chargerGroupes().then((g) => (groupes.value = g), () => undefined)
+
+const groupeChoisi = computed(() => (groupes.value?.has(texte('groupe')) ? texte('groupe') : ''))
+const positionGroupe = computed(() =>
+  (POSITIONS as string[]).includes(texte('position')) ? (texte('position') as PositionMajoritaireValeur) : undefined,
+)
+const historique = shallowRef<{ id: string; lignes: LigneGroupe[] } | null>(null)
+const erreurGroupe = ref(false)
+
+async function chargerHistorique(): Promise<void> {
+  const id = groupeChoisi.value
+  erreurGroupe.value = false
+  if (!id) return
+  try {
+    const g = await chargerGroupe(id)
+    if (id === groupeChoisi.value) historique.value = { id, lignes: g.lignes }
+  } catch {
+    if (id === groupeChoisi.value) erreurGroupe.value = true
+  }
+}
+watch(groupeChoisi, () => void chargerHistorique(), { immediate: true })
+
+// Tant que l'historique demandé n'est pas là, on n'affiche jamais la liste non filtrée à sa place.
+const attenteGroupe = computed(
+  () => (texte('groupe') !== '' && !groupes.value) || (groupeChoisi.value !== '' && historique.value?.id !== groupeChoisi.value),
+)
+
+function libellePosition(p: PositionMajoritaireValeur): string {
+  return p === 'aucune' ? L.chronologie.aucune : L.positions[p]
+}
+
 // --- Résultats ----------------------------------------------------------------------------------------
 
 const lignes = computed(() => index.donnees.value ?? [])
@@ -111,9 +158,15 @@ const trouves = computed(() => {
   const ids = recherche.value?.chercher(requete.value) ?? null
   return ids ? lignes.value.filter((l) => ids.has(l.id)) : lignes.value
 })
-const retenus = computed(() => trier(appliquerFiltres(trouves.value, filtres.value), tri.value))
+const retenus = computed(() => {
+  let l = appliquerFiltres(trouves.value, filtres.value)
+  if (groupeChoisi.value && historique.value?.id === groupeChoisi.value) {
+    l = filtrerParGroupe(l, historique.value.lignes, positionGroupe.value)
+  }
+  return trier(l, tri.value)
+})
 const page = computed(() => paginer(retenus.value, pageDemandee.value, TAILLE_PAGE))
-const nbFiltres = computed(() => compterFiltresActifs(filtres.value))
+const nbFiltres = computed(() => compterFiltresActifs(filtres.value) + (groupeChoisi.value ? 1 : 0))
 const effectifs = computed(() => {
   const n = new Map<Categorie, number>()
   for (const l of lignes.value) n.set(l.categorie.valeur, (n.get(l.categorie.valeur) ?? 0) + 1)
@@ -209,6 +262,51 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </div>
         </fieldset>
 
+        <fieldset
+          v-if="groupes"
+          class="border-t border-line py-3"
+        >
+          <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.filtreGroupe.titre }}</legend>
+          <div class="clear-both space-y-2">
+            <label class="block text-xs text-ink-2">
+              {{ L.filtreGroupe.groupe }}
+              <select
+                class="mt-1 w-full min-w-0 rounded-md border border-line bg-surface px-1.5 py-1.5 text-xs"
+                :value="groupeChoisi"
+                @change="maj({ groupe: ($event.target as HTMLSelectElement).value, position: undefined })"
+              >
+                <option value="">{{ L.filtreGroupe.tous }}</option>
+                <option
+                  v-for="g in groupes.values()"
+                  :key="g.id"
+                  :value="g.id"
+                >
+                  {{ etiquetteGroupe(g.id, groupes) }}
+                </option>
+              </select>
+            </label>
+            <label class="block text-xs text-ink-2">
+              {{ L.filtreGroupe.position }}
+              <select
+                class="mt-1 w-full min-w-0 rounded-md border border-line bg-surface px-1.5 py-1.5 text-xs"
+                :value="positionGroupe ?? ''"
+                :disabled="!groupeChoisi"
+                @change="maj({ position: ($event.target as HTMLSelectElement).value })"
+              >
+                <option value="">{{ L.filtreGroupe.toutes }}</option>
+                <option
+                  v-for="p in POSITIONS"
+                  :key="p"
+                  :value="p"
+                >
+                  {{ libellePosition(p) }}
+                </option>
+              </select>
+            </label>
+            <p class="text-xs text-ink-3">{{ L.filtreGroupe.note }}</p>
+          </div>
+        </fieldset>
+
         <fieldset class="border-t border-line py-3">
           <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.periode }}</legend>
           <div class="clear-both flex gap-2">
@@ -263,7 +361,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
       >
         <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <p
-            v-if="!index.chargement.value"
+            v-if="!index.chargement.value && !attenteGroupe"
             class="text-[13px] text-ink-2"
           >
             {{ L.scrutins.nombreRetenu(nombre(retenus.length), nombre(lignes.length)) }}<template v-if="nbFiltres">
@@ -284,8 +382,12 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </label>
         </div>
 
+        <ErrorPanel
+          v-if="erreurGroupe"
+          @reessayer="chargerHistorique"
+        />
         <SkeletonRows
-          v-if="index.chargement.value"
+          v-else-if="index.chargement.value || attenteGroupe"
           :lignes="8"
         />
         <EmptyPanel

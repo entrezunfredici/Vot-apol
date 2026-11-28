@@ -72,3 +72,15 @@ export function pourcentage(partie: number, total: number): number | null {
 export function surTotal(partie: number, total: number): string {
   return `${nombre(partie)} sur ${nombre(total)}`
 }
+
+/** « 2026-10 » → « octobre 2026 ». */
+export function moisLong(mois: string): string {
+  const d = dateLocale(`${mois}-01`)
+  return d ? d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : mois
+}
+
+/** « 2026-10 » → « oct. 2026 ». */
+export function moisCourt(mois: string): string {
+  const d = dateLocale(`${mois}-01`)
+  return d ? d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }) : mois
+}

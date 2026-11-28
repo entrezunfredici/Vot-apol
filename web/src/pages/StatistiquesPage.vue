@@ -5,7 +5,7 @@ import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
 import SkeletonRows from '../components/SkeletonRows.vue'
 import { useAsync } from '../composables/useAsync'
-import { chargerGroupes, chargerStats, type Categorie, type GroupeListe } from '../data'
+import { chargerGroupes, chargerStats, etiquetteGroupe, type Categorie, type GroupeListe } from '../data'
 import { nombre } from '../format'
 import { L, libelleCategorie } from '../lexique'
 
@@ -36,8 +36,7 @@ function choisir(id: string): void {
 }
 
 function nomDe(id: string): string {
-  const g = groupes.value?.get(id)
-  return g?.sigle ?? g?.libelle ?? id
+  return etiquetteGroupe(id, groupes.value)
 }
 
 // Ordre alphabétique : jamais selon un indicateur (charte de neutralité).

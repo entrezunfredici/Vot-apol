@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { RouterLink, useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
+import ChronologieGroupe from '../components/ChronologieGroupe.vue'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
 import KpiCard from '../components/KpiCard.vue'
@@ -192,6 +193,20 @@ function libellePosition(p: PositionMajoritaireValeur): string {
             </li>
           </ul>
           <p class="mt-2 text-xs text-ink-3">{{ L.groupes.sansPositionNote }}</p>
+        </section>
+
+        <section
+          class="mb-8"
+          aria-labelledby="chronologie"
+        >
+          <h2
+            id="chronologie"
+            class="mb-1 text-lg font-bold"
+          >
+            {{ L.chronologie.titre }}
+          </h2>
+          <p class="mb-3 text-[13px] text-ink-2">{{ L.chronologie.note }}</p>
+          <ChronologieGroupe :lignes="lignes" />
         </section>
 
         <section aria-labelledby="historique">

@@ -1,5 +1,5 @@
 // Filtres, tri et pagination de la liste des scrutins : fonctions pures, testées.
-import type { Categorie, LigneIndex, Resultat } from '../data'
+import type { Categorie, LigneGroupe, LigneIndex, PositionMajoritaireValeur, Resultat } from '../data'
 
 export interface Filtres {
   dateDebut?: string // AAAA-MM-JJ, inclus
@@ -11,6 +11,19 @@ export interface Filtres {
 export const FILTRES_VIDES: Filtres = { categories: [], resultats: [] }
 
 export type Tri = 'recent' | 'ancien' | 'numero'
+
+/**
+ * Restreint aux scrutins où le groupe est identifié et, si demandé, avait cette position
+ * majoritaire. `historique` vient de `groupes/<id>.json` : l'index ne porte pas les groupes.
+ */
+export function filtrerParGroupe(
+  lignes: LigneIndex[],
+  historique: LigneGroupe[],
+  position?: PositionMajoritaireValeur,
+): LigneIndex[] {
+  const ids = new Set(historique.filter((l) => !position || l.position === position).map((l) => l.scrutin_id))
+  return lignes.filter((l) => ids.has(l.id))
+}
 
 export function appliquerFiltres(lignes: LigneIndex[], f: Filtres): LigneIndex[] {
   return lignes.filter(

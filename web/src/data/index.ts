@@ -18,7 +18,7 @@ import type {
 import { lireLignesGroupe } from './groupe'
 
 export * from './types'
-export { FormatGroupeInvalide, lireLignesGroupe } from './groupe'
+export { etiquetteGroupe, FormatGroupeInvalide, lireLignesGroupe } from './groupe'
 
 const BASE = '/data/v1'
 

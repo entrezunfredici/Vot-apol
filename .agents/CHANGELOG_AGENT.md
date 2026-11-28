@@ -238,3 +238,17 @@
 **Vérifié** : `vue-tsc`, `eslint`, `vitest` (30), `vite build` réussis ; rendu contrôlé sur les captures ci-dessus.
 
 **Ce qui n'est PAS couvert** : Statistiques, Qualité, Méthodologie, Groupes non relues sur capture ; rendu mobile non fiable en headless (fenêtre minimale supérieure à 390 px), menu burger non vu ; Safari et Firefox ; tests de composants ; parcours clavier / lecteur d'écran.
+
+### 2026-11-28 — Front : relecture des pages, mobile, graphiques, filtre par groupe, mode sombre
+
+**Ce qui a été fait** (`web/`) :
+- Relecture de Groupes, Statistiques, Qualité, Méthodologie, puis de toutes les pages en émulation mobile 390 px (Chrome piloté par son protocole de débogage). Corrigé : sigles « UDR » indiscernables dans Statistiques et Comparateur (`etiquetteGroupe`) ; `select` du Comparateur qui débordait sur mobile.
+- Fiche groupe : section « Évolution dans le temps » (`stats/chronologie.ts`, `ChronologieGroupe.vue`) : scrutins par mois, un graphique par position à échelle commune, mois vides conservés, tableau équivalent.
+- Scrutins : filtre « Position d'un groupe » (état `?groupe=&position=`), lu dans `groupes/<id>.json` ; aucun changement du contrat de données.
+- Mode sombre : jetons `light-dark()` dans `style.css`, suit le système, bouton dans l'en-tête, choix mémorisé (`theme.ts`). Nouveau jeton `on-accent`.
+- Test de contraste 4,5:1 des deux thèmes (`theme.test.ts`) ; il a révélé « pour » sur `pour-bg` à 4,47:1 en clair : vert foncé de `#1a7f4b` à `#197a48`.
+- En-tête : le menu complet ne s'affiche qu'à partir de 1280 px (menu repliable en dessous).
+
+**Vérifié** : `eslint`, `vitest` (76), `vue-tsc` + `vite build` réussis ; captures bureau, mobile et sombre ; filtre RN + abstention = 945, comme la fiche du groupe.
+
+**Ce qui n'est PAS couvert** : filtre par sujet (aucune donnée de sujet dans l'export : fiche ALG et nouveau contrat à valider avant) ; graphiques sur la page Statistiques ; tests de composants ; clavier et lecteur d'écran ; Safari et Firefox ; survol des graphiques et bascule de thème non testés au doigt sur un vrai appareil.

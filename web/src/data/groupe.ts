@@ -2,6 +2,7 @@
 import {
   COLONNES_GROUPE,
   type FichierGroupe,
+  type GroupeListe,
   type LigneGroupe,
 } from './types'
 
@@ -22,4 +23,18 @@ export function lireLignesGroupe(f: FichierGroupe): LigneGroupe[] {
       sans_vote_enregistre, position, raison_absence, exprimes, m, majorite_absolue,
     } as LigneGroupe
   })
+}
+
+/**
+ * Nom court d'un groupe. Deux groupes distincts peuvent porter le même sigle : on ajoute alors le
+ * libellé (ou, s'il n'apprend rien, l'identifiant). Sans référentiel, l'identifiant s'affiche.
+ */
+export function etiquetteGroupe(id: string, groupes: Map<string, GroupeListe> | null): string {
+  const court = (g: GroupeListe) => g.sigle ?? g.libelle ?? g.id
+  const g = groupes?.get(id)
+  if (!g) return id
+  const base = court(g)
+  const doublon = [...groupes!.values()].some((x) => x.id !== id && court(x) === base)
+  if (!doublon) return base
+  return `${base} (${g.libelle && g.libelle !== base ? g.libelle : id})`
 }

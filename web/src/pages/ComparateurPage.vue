@@ -12,6 +12,7 @@ import {
   type GroupeListe,
   type LigneGroupe,
   type LigneIndex,
+  etiquetteGroupe,
 } from '../data'
 import { dateCourte, nombre, titreAffiche } from '../format'
 import { L, libelleRaisonAbsence } from '../lexique'
@@ -26,12 +27,6 @@ const router = useRouter()
 
 const groupes = shallowRef<Map<string, GroupeListe> | null>(null)
 
-// Deux groupes peuvent porter le même sigle : on ajoute alors le libellé et l'identifiant pour les distinguer.
-function etiquette(g: GroupeListe): string {
-  const base = g.sigle ?? g.libelle ?? g.id
-  const doublon = [...(groupes.value?.values() ?? [])].some((x) => x.id !== g.id && (x.sigle ?? x.libelle ?? x.id) === base)
-  return doublon ? `${base} (${g.libelle && g.libelle !== base ? g.libelle : g.id})` : base
-}
 const erreurGroupes = ref(false)
 function chargerListe(): void {
   erreurGroupes.value = false
@@ -62,8 +57,7 @@ function basculer(id: string): void {
 }
 
 function nomDe(id: string): string {
-  const g = groupes.value?.get(id)
-  return g?.sigle ?? g?.libelle ?? id
+  return etiquetteGroupe(id, groupes.value)
 }
 
 // --- Historiques des groupes choisis ----------------------------------------------------------------
@@ -153,7 +147,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
               :disabled="!choisis.includes(g.id) && choisis.length >= MAX_GROUPES"
               @change="basculer(g.id)"
             >
-            <span :title="g.libelle ?? undefined">{{ etiquette(g) }}</span>
+            <span :title="g.libelle ?? undefined">{{ nomDe(g.id) }}</span>
           </label>
         </div>
         <p
@@ -223,7 +217,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
             >{{ L.comparateur.filtre }}</label>
             <select
               id="filtre-type"
-              class="btn"
+              class="btn max-w-full"
               :value="typeFiltre"
               @change="maj({ type: ($event.target as HTMLSelectElement).value })"
             >

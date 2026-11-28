@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FormatGroupeInvalide, lireLignesGroupe } from './groupe'
+import { etiquetteGroupe, FormatGroupeInvalide, lireLignesGroupe } from './groupe'
 import { COLONNES_GROUPE, type FichierGroupe } from './types'
 
 const fichier = (colonnes: string[], scrutins: FichierGroupe['scrutins']): FichierGroupe => ({
@@ -25,5 +25,21 @@ describe('lireLignesGroupe', () => {
   })
   it('refuse une ligne de mauvaise longueur', () => {
     expect(() => lireLignesGroupe(fichier([...COLONNES_GROUPE], [['x']]))).toThrow(FormatGroupeInvalide)
+  })
+})
+
+describe('etiquetteGroupe', () => {
+  const g = (id: string, sigle: string, libelle: string) => [id, { id, sigle, libelle, nombre_scrutins: 1 }] as const
+  const groupes = new Map([g('PO1', 'UDR', 'UDR'), g('PO2', 'UDR', 'Union'), g('PO3', 'RN', 'Rassemblement')])
+
+  it('garde le sigle seul quand il est unique', () => {
+    expect(etiquetteGroupe('PO3', groupes)).toBe('RN')
+  })
+  it('distingue deux sigles identiques', () => {
+    expect(etiquetteGroupe('PO1', groupes)).toBe('UDR (PO1)')
+    expect(etiquetteGroupe('PO2', groupes)).toBe('UDR (Union)')
+  })
+  it('affiche l’identifiant d’un groupe inconnu', () => {
+    expect(etiquetteGroupe('PO9', null)).toBe('PO9')
   })
 })
