@@ -252,3 +252,11 @@
 **Vérifié** : `eslint`, `vitest` (76), `vue-tsc` + `vite build` réussis ; captures bureau, mobile et sombre ; filtre RN + abstention = 945, comme la fiche du groupe.
 
 **Ce qui n'est PAS couvert** : filtre par sujet (aucune donnée de sujet dans l'export : fiche ALG et nouveau contrat à valider avant) ; graphiques sur la page Statistiques ; tests de composants ; clavier et lecteur d'écran ; Safari et Firefox ; survol des graphiques et bascule de thème non testés au doigt sur un vrai appareil.
+
+### 2026-11-28 — Déploiement : refus 403 à la reprise des données
+
+- Cause : Cloudflare refuse le User-Agent par défaut d'`urllib` (erreur 1010). `scripts/recuperer_donnees_publiees.py` s'identifie désormais ; test ajouté.
+
+**Vérifié** : 5 tests du script et `ruff` réussis ; contre le site réel, le 403 devient un 404.
+
+**Ce qui n'est PAS couvert** : aucune donnée n'est encore publiée (404 sur `meta.json`) : `sync.yml` doit réussir une première fois. Le site en ligne sert les sources de `web/` non construites.

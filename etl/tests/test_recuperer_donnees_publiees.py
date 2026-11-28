@@ -89,6 +89,22 @@ def test_refuse_l_absence_de_publication(tmp_path):
         arret()
 
 
+def test_s_identifie_avec_un_user_agent_explicite(export, tmp_path):
+    recus = set()
+
+    class Espion(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            recus.add(self.headers["User-Agent"])
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Espion, directory=str(export)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        R.recuperer(f"http://127.0.0.1:{srv.server_address[1]}/", tmp_path / "copie")
+    finally:
+        srv.shutdown()
+    assert recus == {R.USER_AGENT}
+
+
 def test_refuse_une_adresse_non_https(tmp_path):
     with pytest.raises(R.Refus, match="https"):
         R.recuperer("http://exemple.org/data/v1/", tmp_path)

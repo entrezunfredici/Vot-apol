@@ -26,6 +26,8 @@ SCHEMA = "v1"
 TENTATIVES = 3
 TIMEOUT_S = 30
 PARALLELISME = 16
+# Cloudflare refuse (403, erreur 1010) le User-Agent par défaut d'urllib : le script s'identifie.
+USER_AGENT = "voteapol-deploy (reprise des donnees publiees)"
 # Fichiers à ne pas compter dans l'empreinte des données (ALG-11 : calculée avant leur création).
 HORS_EMPREINTE = {"manifeste.json", "meta.json"}
 FIXES = ["meta.json", "manifeste.json", "groupes.json", "deputes.json", "stats.json", "qualite.json", "scrutins-index.json"]
@@ -37,11 +39,11 @@ class Refus(Exception):
 
 def telecharger(base: str, chemin: str) -> bytes:
     """Télécharge un fichier publié ; réessaie sur une erreur réseau, jamais sur un 404."""
-    url = base + chemin
+    requete = urllib.request.Request(base + chemin, headers={"User-Agent": USER_AGENT})
     derniere: Exception | None = None
     for essai in range(TENTATIVES):
         try:
-            with urllib.request.urlopen(url, timeout=TIMEOUT_S) as r:
+            with urllib.request.urlopen(requete, timeout=TIMEOUT_S) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
