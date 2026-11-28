@@ -2,7 +2,7 @@
 
 Explorateur public des scrutins de l'Assemblée nationale (XVIIe législature) : retrouver un vote, voir comment chaque groupe politique a voté, et remonter à la source officielle.
 
-> **Statut : ETL complet, front à écrire.** Les 14 algorithmes (`docs/algorithmes/`) sont codés et testés (`etl/`, `scripts/verifier_echantillon.py`) et la commande `etl sync` les enchaîne jusqu'à la décision de publication (`.github/workflows/sync.yml`, `docs/deployment.md`). Le premier déploiement réel n'a pas été exécuté ; le front (`web/`) n'est encore qu'un squelette. Ce dépôt contient aussi le cahier technique et la maquette ; ce qui est décrit plus bas est parfois l'objectif plutôt que l'existant.
+> **Statut : première version en ligne.** La chaîne complète tourne : téléchargement quotidien, ETL (14 algorithmes, `docs/algorithmes/`), vérification, décision de publication soumise à validation humaine, puis site statique sur Cloudflare (`docs/deployment.md`). Restent à faire notamment le filtre par sujet, les tests de composants et la vérification sur d'autres navigateurs ; l'état détaillé est dans `.agents/CHANGELOG_AGENT.md`. Le cahier technique et la maquette décrivent parfois l'objectif plutôt que l'existant.
 
 ## Principes
 
@@ -20,7 +20,7 @@ Explorateur public des scrutins de l'Assemblée nationale (XVIIe législature) :
 | P2 | Filtres par sujet, comparaison de 2 à 3 groupes, graphiques chronologiques, explications pédagogiques |
 | P3 | Propositions de loi, amendements, recherche sémantique, Sénat et Parlement européen (hors MVP, à présenter comme « à venir ») |
 
-## Architecture prévue
+## Architecture
 
 **Pas d'API, pas de base de données en production.** Le site est entièrement statique : l'ETL pré-calcule des fichiers JSON, le front Vue les lit, et Cloudflare les sert gratuitement.
 
@@ -49,24 +49,40 @@ Cloudflare Workers « Static Assets » (*.workers.dev)
 | [Voteapol_Cahier_Technique_Claude_Code.md](Voteapol_Cahier_Technique_Claude_Code.md) | Cahier des charges technique : schéma relationnel, règles de l'ETL, contrat des données statiques, plan de réalisation, critères d'acceptation |
 | [Voteapol — UX UI.html](Voteapol%20—%20UX%20UI.html) | Maquette (16 écrans/composants) et documentation d'intégration : routes, modèle de données par écran, design tokens. À ouvrir dans un navigateur |
 
-## Organisation cible du dépôt
+## Organisation du dépôt
 
 ```text
-etl/        ETL Python (inspect, import, validate, export) et ses tests
+etl/        ETL Python (commandes ci-dessous) et ses tests
 web/        Front Vue 3 + Tailwind + wrangler.jsonc (Static Assets)
 db/         Migrations SQL
-docs/       architecture, méthodologie, dictionnaire de données, déploiement
+docs/       fiches d'algorithmes, méthodologie, dictionnaire de données, déploiement
+scripts/    contrôles et reprise des données publiées
 data/       archives et bases locales (ignoré par Git)
-.github/    workflows ci.yml et sync.yml
+.github/    workflows ci.yml, sync.yml et deploy-web.yml
 ```
 
-## Commandes prévues (ETL)
+## Commandes
+
+ETL, depuis `etl/` (avec [uv](https://docs.astral.sh/uv/)) :
 
 ```bash
-python -m etl inspect  --zip ./data/Scrutins.json.zip
-python -m etl import   --zip ./data/Scrutins.json.zip --db ./data/voteapol.sqlite
-python -m etl validate --db ./data/voteapol.sqlite
-python -m etl export   --db ./data/voteapol.sqlite --out ./dist-data
+uv sync
+uv run python -m etl sync --workdir ../travail --out ../dist-data/data/v1   # chaîne complète
+uv run python -m etl inspect  --zip ../data/Scrutins.json.zip
+uv run python -m etl import   --zip ../data/Scrutins.json.zip --db ../data/voteapol.sqlite
+uv run python -m etl validate --db ../data/voteapol.sqlite
+uv run python -m etl export   --db ../data/voteapol.sqlite --out ../dist-data
+uv run pytest -q
+```
+
+Front, depuis `web/` (Node 24). Il lit les données dans `web/public/data/v1/` (ignoré par Git) : y copier un export avant de lancer le site.
+
+```bash
+npm ci
+npm run dev     # serveur local
+npm run lint
+npm test
+npm run build
 ```
 
 L'import est idempotent : relancer le même ZIP ne crée aucun doublon.

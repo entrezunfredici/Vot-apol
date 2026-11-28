@@ -35,12 +35,10 @@ jobs:
     timeout-minutes: 30
     environment: publication
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       VOTEAPOL_URL_PUBLIEE: ${{ vars.VOTEAPOL_URL_PUBLIEE }}
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
 
@@ -54,7 +52,7 @@ jobs:
       - name: Contrôles du front
         working-directory: web
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run lint
           npm test
 
@@ -74,11 +72,15 @@ jobs:
 
       - name: Déploiement
         working-directory: web
-        run: npx --yes wrangler@4 deploy
+        # Les secrets Cloudflare ne sont visibles que de cette étape ; version de wrangler figée.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.169.0 deploy
 
       # Les données en ligne doivent être exactement celles reprises (on ne suppose pas le succès).
       - name: Confirmation en ligne
         working-directory: etl
         run: |
-          uv sync --quiet
+          uv sync --locked --quiet
           uv run python -m etl verifier-deploiement --url-publiee "$VOTEAPOL_URL_PUBLIEE" --data ../travail/data/v1

@@ -3,6 +3,8 @@
 import functools
 import http.server
 import importlib.util
+import json
+import shutil
 import sqlite3
 import threading
 import zipfile
@@ -103,6 +105,21 @@ def test_s_identifie_avec_un_user_agent_explicite(export, tmp_path):
     finally:
         srv.shutdown()
     assert recus == {R.USER_AGENT}
+
+
+def test_refuse_un_nom_de_fichier_sortant_du_dossier(export, tmp_path):
+    publie = tmp_path / "publie"
+    shutil.copytree(export, publie)
+    manifeste = json.loads((publie / "manifeste.json").read_text(encoding="utf-8"))
+    manifeste["scrutins"] = {"../../intrus": "x"}
+    (publie / "manifeste.json").write_text(json.dumps(manifeste), encoding="utf-8")
+    url, arret = servir(publie)
+    try:
+        with pytest.raises(R.Refus, match="inattendu"):
+            R.recuperer(url, tmp_path / "copie")
+    finally:
+        arret()
+    assert not (tmp_path / "copie").exists()
 
 
 def test_refuse_une_adresse_non_https(tmp_path):

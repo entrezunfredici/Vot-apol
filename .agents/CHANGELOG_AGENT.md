@@ -20,14 +20,14 @@
 
 | Module | État | Dernière modif |
 |--------|------|----------------|
-| ETL Python (`etl/`) | Non démarré | — |
-| Base SQLite / migrations (`db/`) | Non démarré | — |
-| API Worker (`web/worker/`) | Non démarré | — |
-| Front Vue (`web/src/`) | Non démarré (maquette disponible) | — |
-| CI / sync GitHub Actions | Non démarré | — |
-| Documentation (`README.md`, `docs/`) | README rédigé ; `docs/` à créer | 2026-10-22 |
+| ETL Python (`etl/`) | Opérationnel : chaîne `etl sync` exécutée en ligne | 2026-11-28 |
+| Base SQLite / migrations (`db/`) | 2 migrations (base de travail, non publiée) | voir Git |
+| API Worker | Sans objet : site statique | — |
+| Front Vue (`web/src/`) | En ligne. Manquent : filtre par sujet, tests de composants, vérification Safari / Firefox / lecteur d'écran | 2026-11-28 |
+| CI / sync GitHub Actions | CI, sync quotidien (validation humaine) et déploiement du front actifs ; SonarCloud en échec | 2026-11-28 |
+| Documentation (`README.md`, `docs/`) | À jour sur l'état général | 2026-11-28 |
 
-**Données** : l'archive `Scrutins.json.zip` n'est pas encore dans le dépôt (attendue dans `data/`, ignoré par Git).
+**Données** : téléchargées par `etl sync` depuis l'open data de l'Assemblée nationale ; elles ne sont pas versionnées.
 
 ---
 
@@ -260,3 +260,16 @@
 **Vérifié** : 5 tests du script et `ruff` réussis ; contre le site réel, le 403 devient un 404.
 
 **Ce qui n'est PAS couvert** : aucune donnée n'est encore publiée (404 sur `meta.json`) : `sync.yml` doit réussir une première fois. Le site en ligne sert les sources de `web/` non construites.
+
+### 2026-11-28 — Filtres, clavier des graphiques, documentation, tri des alertes SonarCloud
+
+- Scrutins : les filtres ne dépassent plus du panneau (`min-w-0` sur les `fieldset`, dates empilées).
+- Graphiques mensuels : parcourables au clavier (flèches, Début, Fin).
+- README et tableau « État global » mis à jour.
+- Workflows : `setup-uv` épinglé sur un commit, `uv sync --locked`, `npm ci --ignore-scripts`, `wrangler@4.169.0` figé (à relever à la main), secrets Cloudflare limités à l'étape de déploiement.
+- Reprise des données : un nom de fichier distant pouvant sortir du dossier de sortie est refusé.
+- SonarCloud, jugés sans suite après lecture : TLS (`create_default_context` vérifie), `executescript` (migrations du dépôt), URI XML en `http` (espace de noms), assertions `f(x) == f(x)` (déterminisme). Chemins passés en ligne de commande : outils lancés par le responsable. Expression `(\d+)$` : laissée (traitement ETL, identifiants courts).
+
+**Vérifié** : ETL 523 tests (1 ignoré) et `ruff` ; front 76 tests, `eslint`, build ; build aussi après `npm ci --ignore-scripts` ; rendu des filtres et clavier dans Chrome ; syntaxe YAML.
+
+**Ce qui n'est PAS couvert** : workflows modifiés non exécutés sur GitHub ; alertes non marquées dans SonarCloud ; 9 alertes `npm audit` modérées sur les outils de développement.

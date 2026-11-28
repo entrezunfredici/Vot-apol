@@ -25,6 +25,16 @@ const maximum = computed(() => Math.max(1, ...mois.value.map((m) => m.total)))
 const survol = ref<string | null>(null)
 const choisi = computed(() => mois.value.find((m) => m.mois === survol.value))
 
+// Au clavier, les flèches parcourent les mois : même lecture qu'au survol ou au toucher.
+const rang = computed(() => {
+  const i = mois.value.findIndex((m) => m.mois === survol.value)
+  return i < 0 ? mois.value.length - 1 : i
+})
+
+function aller(i: number): void {
+  survol.value = mois.value[Math.min(Math.max(i, 0), mois.value.length - 1)].mois
+}
+
 function hauteur(n: number): string {
   return `${(n / maximum.value) * 100}%`
 }
@@ -53,7 +63,19 @@ function detail(m: MoisGroupe): string {
           </div>
           <div
             class="flex h-20 min-w-0 flex-1 items-stretch gap-0.5 border-t border-b border-line"
-            aria-hidden="true"
+            role="slider"
+            tabindex="0"
+            :aria-label="s.titre"
+            :aria-valuemin="1"
+            :aria-valuemax="mois.length"
+            :aria-valuenow="rang + 1"
+            :aria-valuetext="detail(mois[rang])"
+            @focus="aller(rang)"
+            @blur="survol = null"
+            @keydown.left.prevent="aller(rang - 1)"
+            @keydown.right.prevent="aller(rang + 1)"
+            @keydown.home.prevent="aller(0)"
+            @keydown.end.prevent="aller(mois.length - 1)"
             @pointerleave="survol = null"
           >
             <div
@@ -62,7 +84,7 @@ function detail(m: MoisGroupe): string {
               class="flex min-w-0 flex-1 items-end"
               :class="survol === m.mois ? 'bg-surface-alt' : ''"
               @pointerenter="survol = m.mois"
-              @click="survol = m.mois"
+              @pointerdown="survol = m.mois"
             >
               <div
                 v-if="m[s.cle]"

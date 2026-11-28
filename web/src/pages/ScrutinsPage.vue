@@ -242,7 +242,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </button>
         </div>
 
-        <fieldset class="border-t border-line py-3">
+        <fieldset class="min-w-0 border-t border-line py-3">
           <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.categorie }}</legend>
           <div class="clear-both">
             <label
@@ -264,7 +264,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
         <fieldset
           v-if="groupes"
-          class="border-t border-line py-3"
+          class="min-w-0 border-t border-line py-3"
         >
           <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.filtreGroupe.titre }}</legend>
           <div class="clear-both space-y-2">
@@ -307,10 +307,10 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </div>
         </fieldset>
 
-        <fieldset class="border-t border-line py-3">
+        <fieldset class="min-w-0 border-t border-line py-3">
           <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.periode }}</legend>
-          <div class="clear-both flex gap-2">
-            <label class="min-w-0 flex-1 text-xs text-ink-2">
+          <div class="clear-both space-y-2">
+            <label class="block text-xs text-ink-2">
               {{ L.scrutins.du }}
               <input
                 type="date"
@@ -319,7 +319,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
                 @change="maj({ du: ($event.target as HTMLInputElement).value })"
               >
             </label>
-            <label class="min-w-0 flex-1 text-xs text-ink-2">
+            <label class="block text-xs text-ink-2">
               {{ L.scrutins.au }}
               <input
                 type="date"
@@ -331,7 +331,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </div>
         </fieldset>
 
-        <fieldset class="border-t border-line py-3">
+        <fieldset class="min-w-0 border-t border-line py-3">
           <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.resultat }}</legend>
           <div class="clear-both">
             <label

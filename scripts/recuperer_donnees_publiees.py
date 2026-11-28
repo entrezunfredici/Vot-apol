@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -30,6 +31,8 @@ PARALLELISME = 16
 USER_AGENT = "voteapol-deploy (reprise des donnees publiees)"
 # Fichiers à ne pas compter dans l'empreinte des données (ALG-11 : calculée avant leur création).
 HORS_EMPREINTE = {"manifeste.json", "meta.json"}
+# Les noms de fichiers viennent du site distant : seuls ceux-ci sont écrits, jamais hors de la sortie.
+CHEMIN_PERMIS = re.compile(r"(?:[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.json")
 FIXES = ["meta.json", "manifeste.json", "groupes.json", "deputes.json", "stats.json", "qualite.json", "scrutins-index.json"]
 
 
@@ -81,6 +84,9 @@ def recuperer(url_publiee: str, sortie: Path) -> int:
         + [f"scrutins/{sid}.json" for sid in manifeste["scrutins"]]
         + [f"groupes/{g['id']}.json" for g in groupes]
     )
+    for chemin in restants:
+        if not CHEMIN_PERMIS.fullmatch(chemin):
+            raise Refus(f"Nom de fichier publié inattendu : {chemin!r}")
     with ThreadPoolExecutor(max_workers=PARALLELISME) as pool:
         for chemin, contenu in zip(restants, pool.map(lambda c: telecharger(base, c), restants), strict=True):
             fichiers[chemin] = contenu

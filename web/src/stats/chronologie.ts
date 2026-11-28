@@ -33,7 +33,7 @@ export function parMois(lignes: LigneGroupe[]): MoisGroupe[] {
     c[l.position]++
     comptes.set(mois, c)
   }
-  const presents = [...comptes.keys()].sort()
+  const presents = [...comptes.keys()].sort((a, b) => a.localeCompare(b))
   const dernier = presents[presents.length - 1]
   const resultat: MoisGroupe[] = []
   for (let mois = presents[0]; mois <= dernier; mois = moisSuivant(mois)) {
