@@ -1,0 +1,13 @@
+# Adresses de l'application : elles reçoivent index.html avec un code 200. Toute autre adresse
+# sans fichier reçoit 404.html avec un code 404. redirections.test.ts vérifie la liste.
+/scrutins / 200
+/scrutins/* / 200
+/groupes / 200
+/groupes/* / 200
+/textes / 200
+/textes/* / 200
+/comparateur / 200
+/statistiques / 200
+/methodologie / 200
+/qualite / 200
+/accessibilite / 200

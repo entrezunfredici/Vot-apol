@@ -9,7 +9,8 @@ import AppHeader from './components/AppHeader.vue'
     <AppHeader />
     <main
       id="contenu"
-      class="flex-1"
+      tabindex="-1"
+      class="flex-1 focus:outline-none"
     >
       <RouterView />
     </main>

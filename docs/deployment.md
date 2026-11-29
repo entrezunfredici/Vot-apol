@@ -76,6 +76,19 @@ Ce workflow et `sync.yml` partagent le groupe de concurrence `deploiement` : jam
 en même temps. Il échoue tant qu'aucune version n'est publiée (404 sur `meta.json`) : lancer `sync.yml`
 d'abord. Il n'utilise que les réglages déjà listés ci-dessus (variable `VOTEAPOL_URL_PUBLIEE` obligatoire).
 
+## Référencement
+
+- Domaine de référence : `https://voteapol.vocklor.com` (`web/src/config.ts`, `web/public/robots.txt` ; un
+  test vérifie qu'ils concordent). L'adresse `*.workers.dev` reste ouverte mais porte `X-Robots-Tag: noindex`
+  (`web/public/_headers`).
+- `sitemap.xml` est écrit par `scripts/generer_sitemap.py` après la copie des données, dans les deux
+  workflows de déploiement.
+- Codes HTTP : les routes de `web/public/_redirects` répondent 200, toute autre adresse sans fichier répond
+  404 (`404.html`). **Toute nouvelle route s'ajoute à ce fichier** (`redirections.test.ts` le vérifie).
+  Un identifiant inexistant sous une route connue (`/scrutins/999999`) répond 200 avec `noindex`.
+- À faire à la main, une fois : déclarer le domaine et le sitemap dans Google Search Console et Bing
+  Webmaster Tools.
+
 ## Commandes
 
 ```text

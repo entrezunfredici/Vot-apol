@@ -208,7 +208,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
     <form
       role="search"
-      class="mb-5 flex max-w-[640px] gap-2 rounded-xl border border-line bg-surface py-1.5 pr-2 pl-4"
+      class="mb-5 flex max-w-[640px] gap-2 rounded-xl border border-line bg-surface py-1.5 pr-2 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
       @submit.prevent
     >
       <label
@@ -387,15 +387,16 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
       <section
         class="min-w-0 flex-[999_1_560px]"
-        aria-live="polite"
       >
         <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <p
-            v-if="!index.chargement.value && !attenteGroupe && !attenteTexte"
             class="text-[13px] text-ink-2"
+            role="status"
           >
-            {{ L.scrutins.nombreRetenu(nombre(retenus.length), nombre(lignes.length)) }}<template v-if="nbFiltres">
-              · {{ L.scrutins.filtresActifs(nbFiltres) }}
+            <template v-if="!index.chargement.value && !attenteGroupe && !attenteTexte">
+              {{ L.scrutins.nombreRetenu(nombre(retenus.length), nombre(lignes.length)) }}<template v-if="nbFiltres">
+                · {{ L.scrutins.filtresActifs(nbFiltres) }}
+              </template>
             </template>
           </p>
           <label class="ml-auto flex items-center gap-2 text-[13px] text-ink-2">

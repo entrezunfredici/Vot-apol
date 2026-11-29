@@ -31,6 +31,7 @@ const { donnees: meta } = useAsync(() => chargerMeta().catch(() => null))
         <p class="font-bold">{{ L.pied.liens }}</p>
         <RouterLink to="/methodologie">{{ L.nav.methodologie }}</RouterLink>
         <RouterLink to="/qualite">{{ L.nav.qualite }}</RouterLink>
+        <RouterLink to="/accessibilite">{{ L.accessibilite.lienPied }}</RouterLink>
         <a
           :href="URL_CODE_SOURCE"
           rel="noopener"

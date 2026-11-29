@@ -237,8 +237,14 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
             :lignes="4"
           />
           <template v-else>
-            <div class="card overflow-x-auto">
+            <div
+              class="card overflow-x-auto"
+              role="group"
+              tabindex="0"
+              :aria-label="L.textes.legendeComparaison"
+            >
               <table class="w-full min-w-[720px] text-left text-sm">
+                <caption class="sr-only">{{ L.textes.legendeComparaison }}</caption>
                 <thead class="border-b border-line text-xs font-semibold text-ink-3">
                   <tr>
                     <th

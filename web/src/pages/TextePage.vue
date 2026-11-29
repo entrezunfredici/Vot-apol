@@ -19,6 +19,7 @@ import {
 import { dateCourte, nombre } from '../format'
 import { L } from '../lexique'
 import { filtrerParTexte, paginer, trier } from '../search'
+import { definirPage } from '../seo'
 
 const TAILLE_PAGE = 25
 const COLONNES = [
@@ -47,13 +48,17 @@ async function charger(): Promise<void> {
   try {
     const entree = (await chargerTextes())?.find((t) => t.id === demande)
     if (!entree) {
-      if (demande === id.value) etat.value = 'introuvable'
+      if (demande === id.value) {
+        etat.value = 'introuvable'
+        definirPage({ titre: L.textes.introuvable, description: L.textes.introuvable, chemin: route.path, indexable: false })
+      }
       return
     }
     const [detail, index] = await Promise.all([chargerTexte(demande), chargerIndexComplet()])
     if (demande !== id.value) return
     texte.value = { entree, detail, lignes: trier(filtrerParTexte(index, demande), 'recent') }
     etat.value = 'pret'
+    definirPage({ titre: entree.libelle, description: L.seo.texte(entree.libelle), chemin: `/textes/${demande}` })
   } catch {
     if (demande === id.value) etat.value = 'erreur'
   }
@@ -80,6 +85,7 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
     />
     <EmptyPanel
       v-else-if="etat === 'introuvable'"
+      principal
       :titre="L.textes.introuvable"
     />
 
@@ -118,8 +124,14 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
           {{ L.textes.groupes }}
         </h2>
         <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.positionsNote }} {{ L.stats.ordre }}</p>
-        <div class="card overflow-x-auto">
+        <div
+          class="card overflow-x-auto"
+          role="group"
+          tabindex="0"
+          :aria-label="L.textes.groupes"
+        >
           <table class="w-full min-w-[760px] text-left text-sm">
+            <caption class="sr-only">{{ L.textes.groupes }}</caption>
             <thead class="border-b border-line text-xs font-semibold text-ink-3">
               <tr>
                 <th

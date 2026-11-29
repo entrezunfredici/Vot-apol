@@ -17,6 +17,7 @@ on:
       - "web/**"
       - "scripts/recuperer_donnees_publiees.py"
       - "scripts/check_deploy_limits.py"
+      - "scripts/generer_sitemap.py"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
@@ -66,6 +67,7 @@ jobs:
           npm run build
           mkdir -p dist/data
           cp -r ../travail/data/v1 dist/data/v1
+          python3 ../scripts/generer_sitemap.py dist
 
       - name: Limites Cloudflare (< 20 000 fichiers, < 25 Mo par fichier)
         run: python3 scripts/check_deploy_limits.py web/dist

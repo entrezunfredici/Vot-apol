@@ -17,6 +17,7 @@ import {
 import { dateCourte, nombre, periode } from '../format'
 import { L, libelleCategorie, libelleRaisonAbsence } from '../lexique'
 import { numerosDePage, paginer } from '../search'
+import { definirPage } from '../seo'
 
 const TAILLE_PAGE = 25
 const POSITIONS: PositionMajoritaireValeur[] = ['pour', 'contre', 'abstention', 'aucune']
@@ -36,6 +37,14 @@ const nom = computed(() => {
   return g ? (g.sigle ?? g.libelle ?? g.groupe_id) : ''
 })
 const lignes = computed(() => groupe.donnees.value?.lignes ?? [])
+
+watch([() => groupe.donnees.value, introuvable], ([g, absent]) => {
+  if (absent) {
+    definirPage({ titre: L.groupes.introuvable, description: L.groupes.introuvableAide, chemin: route.path, indexable: false })
+  } else if (g && g.groupe_id === identifiant.value) {
+    definirPage({ titre: L.seo.titreGroupe(nom.value), description: L.seo.groupe(nom.value), chemin: `/groupes/${g.groupe_id}` })
+  }
+})
 const dernier = computed(() => lignes.value[lignes.value.length - 1])
 
 // --- Répartition brute des scrutins par position majoritaire (jamais une moyenne) ----------------
@@ -111,6 +120,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
     </div>
     <EmptyPanel
       v-else-if="introuvable"
+      principal
       :titre="L.groupes.introuvable"
       :aide="L.groupes.introuvableAide"
     />
@@ -284,8 +294,12 @@ function libellePosition(p: PositionMajoritaireValeur): string {
           <div
             v-else
             class="card overflow-x-auto"
+            role="group"
+            tabindex="0"
+            :aria-label="L.groupes.historiqueTitre"
           >
             <table class="w-full min-w-[640px] text-left text-sm">
+              <caption class="sr-only">{{ L.groupes.historiqueTitre }}</caption>
               <thead class="border-b border-line text-xs font-semibold tracking-wider text-ink-3 uppercase">
                 <tr>
                   <th

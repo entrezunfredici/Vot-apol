@@ -20,6 +20,7 @@ import {
 } from '../data'
 import { dateLongue, nombre, pourcentage, titreAffiche } from '../format'
 import { L, libelleCategorie, libelleResultat } from '../lexique'
+import { definirPage } from '../seo'
 
 const route = useRoute()
 
@@ -49,6 +50,18 @@ watch(
 const introuvable = computed(
   () => scrutin.erreur.value instanceof ErreurChargement && scrutin.erreur.value.status === 404,
 )
+
+watch([() => scrutin.donnees.value, introuvable], ([s, absent]) => {
+  if (absent) {
+    definirPage({ titre: L.scrutin.introuvable, description: L.scrutin.introuvableAide, chemin: route.path, indexable: false })
+  } else if (s && s.id === identifiant.value) {
+    definirPage({
+      titre: L.seo.titreScrutin(s.numero, titreAffiche(s.titre)),
+      description: L.seo.scrutin(s.numero, dateLongue(s.date), libelleResultat(s.resultat)),
+      chemin: `/scrutins/${s.id}`,
+    })
+  }
+})
 
 const votesParRang = computed(() => {
   const par = new Map<number, Vote[]>()
@@ -108,6 +121,7 @@ function infosGroupe(id: string | null): { sigle: string | null; libelle: string
     </div>
     <EmptyPanel
       v-else-if="introuvable"
+      principal
       :titre="L.scrutin.introuvable"
       :aide="L.scrutin.introuvableAide"
     />

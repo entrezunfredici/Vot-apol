@@ -1,0 +1,4 @@
+# L'adresse technique *.workers.dev sert le même contenu que le domaine public : on l'écarte des
+# moteurs de recherche sans la couper (les workflows de déploiement peuvent s'en servir).
+https://:projet.:compte.workers.dev/*
+  X-Robots-Tag: noindex

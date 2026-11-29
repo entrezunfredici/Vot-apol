@@ -283,3 +283,12 @@
 **Vérifié** : synchro locale sur les données officielles (10 175 scrutins, 297 textes, 10 145 rattachés, ALG-14 ok) ; front 80 tests, eslint, vue-tsc, build ; écrans dans Chrome (bureau, mobile, sombre, anciennes données).
 
 **Ce qui n'est PAS couvert** : ALG-14 ne contrôle pas les textes ; les paires de libellés proches signalées attendent une décision ; thèmes non commencés ; saisie dans le champ « Texte » non essayée à la main ; pas de tests de composants.
+
+### 2026-11-29 — Référencement et accessibilité
+
+- Référencement : `robots.txt`, `sitemap.xml` (10 494 adresses sur les données locales), titre / description / canonical par page, `noindex` sur les pages introuvables et sur `*.workers.dev`, codes 404 réels.
+- Accessibilité : focus replacé au changement de page, focus visible sur les recherches, chiffres des lignes de groupe restitués aux lecteurs d'écran, tableaux titrés et défilables au clavier, gris secondaire contrasté, page `/accessibilite`.
+
+**Vérifié** : front 89 tests, eslint, build ; script sitemap et reprise 11 tests, `ruff` ; codes HTTP et en-têtes avec `wrangler dev` 4.169.0 ; axe-core 4.10.3 sans violation sur les pages contrôlées (clair, sombre, 320 px).
+
+**Ce qui n'est PAS couvert** : aucun audit RGAA ni essai au lecteur d'écran ; rien n'est déployé ; l'indexation réelle reste à suivre dans les outils des moteurs.

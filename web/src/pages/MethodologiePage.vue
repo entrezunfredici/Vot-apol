@@ -62,8 +62,14 @@ const M = L.methodo
     >
       <h2 class="mb-1 text-xl font-bold">{{ M.casTitre }}</h2>
       <p class="mb-3 text-[13px] text-ink-2">{{ M.casNote }}</p>
-      <div class="card overflow-x-auto">
+      <div
+        class="card overflow-x-auto"
+        role="group"
+        tabindex="0"
+        :aria-label="M.casTitre"
+      >
         <table class="w-full min-w-[520px] text-left text-sm">
+          <caption class="sr-only">{{ M.casTitre }}</caption>
           <thead class="border-b border-line text-xs font-semibold tracking-wider text-ink-3 uppercase">
             <tr>
               <th

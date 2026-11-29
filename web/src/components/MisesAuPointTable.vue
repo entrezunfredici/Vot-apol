@@ -31,8 +31,14 @@ function nomGroupe(m: MiseAuPoint): string {
       <h2 class="mb-1.5 text-base font-bold">{{ titre }}</h2>
       <p class="mb-3 text-[13px] leading-relaxed text-ink-2">{{ intro }}</p>
     </div>
-    <div class="overflow-x-auto">
+    <div
+      class="overflow-x-auto"
+      role="group"
+      tabindex="0"
+      :aria-label="titre"
+    >
       <table class="w-full min-w-[560px] text-[13px]">
+        <caption class="sr-only">{{ titre }}</caption>
         <thead class="bg-surface-alt text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
           <tr>
             <th

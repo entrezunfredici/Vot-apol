@@ -7,6 +7,7 @@ import { L } from '../lexique'
 <template>
   <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-[72px] md:px-10">
     <EmptyPanel
+      principal
       :titre="L.etat.introuvableTitre"
       :aide="L.etat.introuvableAide"
     >

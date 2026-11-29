@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest'
+import redirections from '../public/_redirects?raw'
+import robots from '../public/robots.txt?raw'
+import { URL_SITE } from './config'
+import routeur from './router.ts?raw'
+import { urlCanonique } from './seo'
+
+const regles = new Set(
+  redirections
+    .split('\n')
+    .filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.trim().split(/\s+/)[0]),
+)
+const routes = [...routeur.matchAll(/path: '([^']+)'/g)].map((m) => m[1]).filter((c) => c !== '/' && !c.includes('(.*)'))
+
+describe('référencement', () => {
+  it('redirections - chaque route de l’application - répond 200', () => {
+    expect(routes.length).toBeGreaterThan(8)
+    for (const route of routes) expect(regles, route).toContain(route.replace(/:\w+/, '*'))
+  })
+
+  it('robots.txt - sitemap - sur le domaine de référence', () => {
+    expect(robots).toContain(`Sitemap: ${URL_SITE}/sitemap.xml`)
+  })
+
+  it('urlCanonique - paramètres, ancre et barre finale - les retire', () => {
+    expect(urlCanonique('/')).toBe(`${URL_SITE}/`)
+    expect(urlCanonique('/scrutins/?q=budget&page=2')).toBe(`${URL_SITE}/scrutins`)
+    expect(urlCanonique('/methodologie#cas')).toBe(`${URL_SITE}/methodologie`)
+  })
+})

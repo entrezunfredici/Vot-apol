@@ -19,7 +19,7 @@
   --color-line: light-dark(#e1e5eb, #2e353f);
   --color-ink: light-dark(#161a20, #eceef2);
   --color-ink-2: light-dark(#555e6b, #b6bdc9);
-  --color-ink-3: light-dark(#6b7482, #949dab); /* #8A93A3 de la maquette (3,0:1) relevé pour atteindre 4,5:1 sur fond blanc */
+  --color-ink-3: light-dark(#646d7b, #949dab); /* #8A93A3 de la maquette (3,0:1) relevé pour atteindre 4,5:1 sur tous les fonds clairs */
   --color-accent: light-dark(#1f4e79, #8dbbe8);
   --color-accent-600: light-dark(#17395a, #b3d1f0);
   --color-accent-100: light-dark(#e8eef5, #1f2f41);

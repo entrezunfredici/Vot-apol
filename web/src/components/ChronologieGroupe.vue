@@ -106,6 +106,7 @@ function detail(m: MoisGroupe): string {
       <summary class="cursor-pointer text-[13px] font-semibold text-accent">{{ L.chronologie.tableau }}</summary>
       <div class="mt-3 max-h-80 overflow-auto">
         <table class="w-full min-w-[560px] text-sm">
+          <caption class="sr-only">{{ L.chronologie.titre }}</caption>
           <thead class="border-b border-line text-xs text-ink-3">
             <tr>
               <th

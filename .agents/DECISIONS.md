@@ -211,3 +211,10 @@ Sur plusieurs scrutins : afficher la répartition brute (nombre de scrutins par 
 - **Graphiques sans dépendance**, en petits multiples plutôt qu'empilés : la lecture ne repose pas sur la seule distinction vert / rouge.
 - **Thème sombre par `light-dark()`** : une seule définition de chaque couleur. Choix explicite stocké dans `localStorage`.
 - **Seuil du menu complet à 1280 px** (écart à la règle « rupture à 768 px » pour le seul en-tête) : six liens, la recherche et deux boutons ne tiennent pas en dessous. À revoir si l'on préfère raccourcir l'en-tête.
+
+## 2026-11-29 — Référencement et accessibilité
+
+- **Vrais codes 404 sans Worker** : `not_found_handling: "404-page"` et réécritures 200 des routes connues, plutôt que le repli SPA (toute adresse répondait 200).
+- **Pas de pré-rendu** : un fichier HTML par scrutin dépasserait la limite de 20 000 fichiers. Titre, description et canonical sont posés par JavaScript.
+- **`*.workers.dev` écarté par `noindex`** plutôt que coupé : les workflows peuvent s'en servir pour reprendre les données.
+- **Aucune conformité RGAA revendiquée** : sans audit, la page `/accessibilite` le dit. Écart à la maquette : cette page et son lien en pied de page.

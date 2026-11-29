@@ -21,6 +21,58 @@ export const L = {
     modeSombre: 'Passer en mode sombre',
     modeClair: 'Passer en mode clair',
   },
+  seo: {
+    accueil: 'Les scrutins publics de l’Assemblée nationale et le vote de chaque groupe politique, à partir des données officielles, avec un lien vers la source.',
+    scrutins: 'Rechercher et filtrer les scrutins publics de l’Assemblée nationale : titre, date, nature du vote, résultat.',
+    groupes: 'Les groupes politiques de l’Assemblée nationale et le décompte de leurs positions sur les scrutins publics.',
+    textes: 'Les projets et propositions de loi nommés dans les scrutins publics, avec les scrutins qui les concernent.',
+    comparateur: 'Comparer la position majoritaire de 2 ou 3 groupes politiques sur les mêmes scrutins.',
+    statistiques: 'Effectifs et positions majoritaires par groupe politique, en décomptes, sans note ni classement.',
+    methodologie: 'Comment Voteapol calcule les chiffres affichés à partir des données de l’Assemblée nationale.',
+    qualite: 'Contrôles réalisés avant publication et écarts connus dans la source officielle.',
+    accessibilite: 'État de l’accessibilité de Voteapol : ce qui est en place, ce qui n’est pas vérifié, comment signaler un problème.',
+    titreScrutin: (n: number, titre: string) => `Scrutin n° ${n} : ${titre}`,
+    scrutin: (n: number, date: string, resultat: string) =>
+      `Scrutin public n° ${n} du ${date} à l’Assemblée nationale (${resultat.toLowerCase()}) : chiffres officiels et vote de chaque groupe politique.`,
+    titreGroupe: (nom: string) => `Groupe ${nom}`,
+    groupe: (nom: string) => `Positions du groupe ${nom} sur les scrutins publics de l’Assemblée nationale.`,
+    texte: (libelle: string) => `Scrutins publics et positions des groupes politiques : ${libelle}.`,
+  },
+  accessibilite: {
+    titre: 'Accessibilité',
+    lienPied: 'Accessibilité : non auditée',
+    chapeau: 'Voteapol cherche à être utilisable par tout le monde. Voici où il en est.',
+    sections: [
+      {
+        titre: 'État de conformité',
+        paragraphes: [
+          'Aucun audit de conformité au RGAA (référentiel général d’amélioration de l’accessibilité, version 4.1) n’a été réalisé. Voteapol ne revendique donc aucune conformité, totale ou partielle, et n’affiche aucun taux.',
+        ],
+      },
+      {
+        titre: 'Ce qui est en place',
+        liste: [
+          'Navigation au clavier : lien « Aller au contenu », repère de focus visible, graphiques parcourables avec les flèches.',
+          'Un titre propre à chaque page ; à chaque changement de page, le focus revient au début du contenu.',
+          'Contraste du texte d’au moins 4,5:1 en thème clair comme en thème sombre, vérifié par un test.',
+          'Aucune information portée par la seule couleur : les votes ont un libellé et les effectifs sont écrits.',
+          'Les graphiques d’évolution dans le temps sont doublés d’un tableau de chiffres.',
+        ],
+      },
+      {
+        titre: 'Ce qui n’est pas vérifié ou reste limité',
+        liste: [
+          'Aucun essai avec un lecteur d’écran (NVDA, JAWS, VoiceOver) ni avec une personne concernée.',
+          'Les contrôles automatiques ne détectent qu’une partie des défauts : ils ne remplacent pas un audit.',
+          'Sur petit écran, les grands tableaux se font défiler horizontalement.',
+          'Le site a besoin de JavaScript.',
+        ],
+      },
+    ],
+    contactTitre: 'Signaler un problème',
+    contact:
+      'Décrivez la page concernée et la difficulté rencontrée dans un signalement sur le dépôt du projet (un compte GitHub est nécessaire).',
+  },
   etat: {
     prevueTitre: 'Cette page arrive bientôt',
     prevueAide: 'Elle n’est pas encore disponible.',
@@ -99,7 +151,6 @@ export const L = {
     triAncien: 'Date (plus ancien)',
     triNumero: 'Numéro de scrutin',
     numero: 'N°',
-    voirDetail: (n: number) => `Voir le détail du scrutin ${n}`,
     aucun: 'Aucun scrutin ne correspond à ces critères.',
     aucunAide: 'Modifiez la recherche ou réinitialisez les filtres.',
     affichage: (de: string, a: string, total: string) =>
@@ -165,8 +216,6 @@ export const L = {
     voteDeputes: (n: number) => `Vote des ${n} députés ayant une position enregistrée`,
     delegation: 'Vote par délégation',
     miseAuPointSignalee: 'Mise au point signalée',
-    ouvrirGroupe: (nom: string) => `Afficher le vote des députés du groupe ${nom}`,
-    fermerGroupe: (nom: string) => `Masquer le vote des députés du groupe ${nom}`,
     miseAuPointModifie: 'Une mise au point modifie ce résultat.',
     miseAuPointSansChangement:
       'Des mises au point modifient les effectifs sans changer la position majoritaire.',
@@ -216,6 +265,7 @@ export const L = {
     liste: 'Scrutins sur ce texte',
     horsTexte: 'Hors texte',
     mode: 'Présentation',
+    legendeComparaison: 'Positions des groupes comparés, texte par texte',
     modeTous: 'Tous les scrutins',
     modeTexte: 'Par texte',
     choisir: 'Choisissez un texte pour voir les chiffres des groupes.',

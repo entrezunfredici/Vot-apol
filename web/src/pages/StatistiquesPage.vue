@@ -148,14 +148,14 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
         v-else-if="choisie"
         class="mb-4 flex flex-wrap items-end gap-4"
       >
-        <div>
+        <div class="max-w-full min-w-0">
           <label
             for="selection"
             class="mb-1 block text-xs font-semibold text-ink-2"
           >{{ L.stats.selection }}</label>
           <select
             id="selection"
-            class="btn"
+            class="btn max-w-full"
             :value="choisie.id"
             @change="choisir(($event.target as HTMLSelectElement).value)"
           >
@@ -195,8 +195,14 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
               {{ L.stats.effectifsTitre }}
             </h2>
             <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.effectifsNote }} {{ L.stats.ordre }}</p>
-            <div class="card overflow-x-auto">
+            <div
+              class="card overflow-x-auto"
+              role="group"
+              tabindex="0"
+              :aria-label="L.stats.effectifsTitre"
+            >
               <table class="w-full min-w-[860px] text-left text-sm">
+                <caption class="sr-only">{{ L.stats.effectifsTitre }}</caption>
                 <thead class="border-b border-line text-xs font-semibold tracking-wider text-ink-3 uppercase">
                   <tr>
                     <th
@@ -297,8 +303,14 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
               {{ L.stats.positionsTitre }}
             </h2>
             <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.positionsNote }}</p>
-            <div class="card overflow-x-auto">
+            <div
+              class="card overflow-x-auto"
+              role="group"
+              tabindex="0"
+              :aria-label="L.stats.positionsTitre"
+            >
               <table class="w-full min-w-[760px] text-left text-sm">
+                <caption class="sr-only">{{ L.stats.positionsTitre }}</caption>
                 <thead class="border-b border-line text-xs font-semibold tracking-wider text-ink-3 uppercase">
                   <tr>
                     <th
@@ -379,8 +391,14 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
               {{ L.stats.partTitre }}
             </h2>
             <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.partNote }}</p>
-            <div class="card overflow-x-auto">
+            <div
+              class="card overflow-x-auto"
+              role="group"
+              tabindex="0"
+              :aria-label="L.stats.partTitre"
+            >
               <table class="w-full min-w-[860px] text-left text-sm">
+                <caption class="sr-only">{{ L.stats.partTitre }}</caption>
                 <thead class="border-b border-line text-xs font-semibold text-ink-3">
                   <tr>
                     <th

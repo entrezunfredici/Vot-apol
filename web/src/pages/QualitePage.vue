@@ -67,6 +67,9 @@ function valeur(v: number | string | null): string {
         <div
           v-if="q.ecarts_connus.length"
           class="card overflow-x-auto"
+          role="group"
+          tabindex="0"
+          :aria-label="L.qualite.ecartsTitre"
         >
           <table class="w-full min-w-[720px] text-left text-sm">
             <caption class="sr-only">{{ L.qualite.ecartsTitre }}</caption>

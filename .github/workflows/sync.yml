@@ -142,6 +142,7 @@ jobs:
           npm run build
           mkdir -p dist/data
           cp -r ../artefact/dist-data/data/v1 dist/data/v1
+          python ../scripts/generer_sitemap.py dist
 
       - name: Limites Cloudflare (< 20 000 fichiers, < 25 Mo par fichier)
         run: python scripts/check_deploy_limits.py web/dist

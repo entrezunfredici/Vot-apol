@@ -20,7 +20,6 @@ const emit = defineEmits<{ ouvrir: [] }>()
 
 const ouvert = ref(false)
 const identifie = computed(() => props.groupe.groupe_id !== null)
-const nom = computed(() => props.sigle ?? props.libelle ?? props.groupe.groupe_id ?? L.scrutin.groupeNonIdentifie)
 const exprimes = computed(() => props.groupe.pour + props.groupe.contre + props.groupe.abstentions)
 const pm = computed(() => props.groupe.position_majoritaire)
 const idsMiseAuPoint = computed(() => new Set(props.misesAuPoint.map((m) => m.depute_id)))
@@ -53,8 +52,7 @@ const idPanneau = `groupe-${props.groupe.rang}`
       type="button"
       class="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 text-left hover:bg-accent-50"
       :aria-expanded="ouvert"
-      :aria-controls="idPanneau"
-      :aria-label="ouvert ? L.scrutin.fermerGroupe(nom) : L.scrutin.ouvrirGroupe(nom)"
+      :aria-controls="ouvert ? idPanneau : undefined"
       :disabled="!identifie || votes.length === 0"
       @click="basculer"
     >

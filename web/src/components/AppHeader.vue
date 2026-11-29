@@ -135,7 +135,7 @@ function actif(to: string): boolean {
         <div class="flex flex-wrap items-center gap-4 xl:min-w-0 xl:flex-nowrap">
           <form
             role="search"
-            class="flex min-w-[260px] items-center gap-2 xl:min-w-0 rounded-lg border border-line bg-bg px-3 py-1.5"
+            class="flex min-w-[260px] items-center gap-2 xl:min-w-0 rounded-lg border border-line bg-bg px-3 py-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
             @submit.prevent="lancerRecherche"
           >
             <label

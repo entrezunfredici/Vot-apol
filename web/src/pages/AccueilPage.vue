@@ -35,7 +35,7 @@ function rechercher(): void {
       <p class="mb-8 text-lg leading-relaxed text-ink-2">{{ L.accueil.intro }}</p>
       <form
         role="search"
-        class="mx-auto flex max-w-[580px] items-center gap-2 rounded-[14px] border border-line bg-surface py-1.5 pr-2 pl-4 shadow-sm"
+        class="mx-auto flex max-w-[580px] items-center gap-2 rounded-[14px] border border-line bg-surface py-1.5 pr-2 pl-4 shadow-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
         @submit.prevent="rechercher"
       >
         <label

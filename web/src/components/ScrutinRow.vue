@@ -32,7 +32,8 @@ defineProps<{ scrutin: LigneIndex }>()
       <RouterLink
         :to="`/scrutins/${scrutin.id}`"
         class="hidden text-ink-2 sm:flex"
-        :aria-label="L.scrutins.voirDetail(scrutin.numero)"
+        tabindex="-1"
+        aria-hidden="true"
       >
         <svg
           width="18"
