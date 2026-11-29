@@ -302,3 +302,12 @@
 **Vérifié** : front 91 tests, eslint, vue-tsc, build ; liens, canonical et axe-core dans Chrome.
 
 **Ce qui n’est PAS couvert** : rien n’est déployé ; pré-rendu, image de partage et données structurées non faits.
+
+### 2026-11-29 — Pré-rendu et présentation de l'accueil
+
+- `web/scripts/prerendre.mjs` dans les deux workflows de déploiement ; `app.html` pour les fiches de scrutin ; `src/prerendu.ts`.
+- Accueil : titre d'onglet « Voteapol — Comment votent les groupes à l'Assemblée nationale » et section de présentation.
+
+**Vérifié** : 319 pages en 60 s sur les données locales (10 892 fichiers) ; front 95 tests, eslint, build ; codes HTTP et contenu avec `wrangler dev` ; reprise par l'application, rendu sans JavaScript et axe-core dans Chrome.
+
+**Ce qui n'est PAS couvert** : le pré-rendu n'a pas tourné sur GitHub Actions ; pas de `llms.txt`, d'image de partage ni de données structurées.

@@ -1,13 +1,4 @@
-# Adresses de l'application : elles reçoivent index.html avec un code 200. Toute autre adresse
-# sans fichier reçoit 404.html avec un code 404. redirections.test.ts vérifie la liste.
-/scrutins / 200
-/scrutins/* / 200
-/groupes / 200
-/groupes/* / 200
-/textes / 200
-/textes/* / 200
-/comparateur / 200
-/statistiques / 200
-/methodologie / 200
-/qualite / 200
-/accessibilite / 200
+# Les fiches de scrutin ne sont pas pré-rendues : elles reçoivent l'application vide (app.html) avec un
+# code 200. Les autres pages sont des fichiers HTML produits par scripts/prerendre.mjs ; une adresse
+# sans fichier reçoit 404.html avec un code 404.
+/scrutins/* /app 200

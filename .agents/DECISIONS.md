@@ -218,3 +218,11 @@ Sur plusieurs scrutins : afficher la répartition brute (nombre de scrutins par 
 - **Pas de pré-rendu** : un fichier HTML par scrutin dépasserait la limite de 20 000 fichiers. Titre, description et canonical sont posés par JavaScript.
 - **`*.workers.dev` écarté par `noindex`** plutôt que coupé : les workflows peuvent s'en servir pour reprendre les données.
 - **Aucune conformité RGAA revendiquée** : sans audit, la page `/accessibilite` le dit. Écart à la maquette : cette page et son lien en pied de page.
+
+## 2026-11-29 — Pré-rendu des pages fixes, des groupes et des textes
+
+Remplace « Pas de pré-rendu » ci-dessus, pour ces pages seulement.
+
+- **Décision** (validée par le responsable) : HTML enregistré depuis Chrome après le build, pour que le contenu soit lisible par les robots qui n'exécutent pas JavaScript.
+- **Alternatives écartées** : gabarits HTML écrits à part (risque d'écart avec ce que voient les visiteurs) ; rendu serveur de Vue (les pages chargent leurs données après montage, il aurait fallu les refondre) ; fiches de scrutin (limite de 20 000 fichiers).
+- **Conséquences** : le déploiement exige Chrome ; le contenu figé est remplacé par l'application une fois ses données chargées, ou immédiatement si l'adresse porte des paramètres.

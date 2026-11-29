@@ -112,6 +112,35 @@ function rechercher(): void {
     </div>
   </section>
 
+  <section
+    class="mx-auto max-w-[1240px] px-5 pt-12 md:px-10"
+    aria-labelledby="presentation"
+  >
+    <h2
+      id="presentation"
+      class="mb-3 text-2xl font-bold"
+    >
+      {{ L.accueil.presentationTitre }}
+    </h2>
+    <p
+      v-for="(p, i) in L.accueil.presentation"
+      :key="i"
+      class="mb-3 max-w-3xl text-[15px] leading-relaxed text-ink-2"
+    >
+      {{ p }}
+    </p>
+    <nav :aria-label="L.accueil.presentationLiens">
+      <ul class="list-disc space-y-1 pl-5 text-[15px]">
+        <li
+          v-for="(libelle, nom) in L.accueil.liens"
+          :key="nom"
+        >
+          <RouterLink :to="`/${nom}`">{{ libelle }}</RouterLink>
+        </li>
+      </ul>
+    </nav>
+  </section>
+
   <section class="mx-auto max-w-[1240px] px-5 pt-12 pb-[72px] md:px-10">
     <div class="mb-3 flex items-center justify-between gap-4">
       <h2 class="text-2xl font-bold">{{ L.accueil.derniers }}</h2>

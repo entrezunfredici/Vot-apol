@@ -83,9 +83,14 @@ d'abord. Il n'utilise que les réglages déjà listés ci-dessus (variable `VOTE
   (`web/public/_headers`).
 - `sitemap.xml` est écrit par `scripts/generer_sitemap.py` après la copie des données, dans les deux
   workflows de déploiement.
-- Codes HTTP : les routes de `web/public/_redirects` répondent 200, toute autre adresse sans fichier répond
-  404 (`404.html`). **Toute nouvelle route s'ajoute à ce fichier** (`redirections.test.ts` le vérifie).
-  Un identifiant inexistant sous une route connue (`/scrutins/999999`) répond 200 avec `noindex`.
+- Pré-rendu : après le sitemap, `node scripts/prerendre.mjs dist` (depuis `web/`) ouvre dans Chrome les
+  pages fixes, les groupes et les textes, et enregistre leur HTML. Aucune dépendance : Node ≥ 22 et un
+  Chrome installé (`CHROME_PATH` au besoin). Une page en erreur ou incomplète fait échouer le déploiement,
+  le site en ligne reste alors inchangé.
+- Codes HTTP : une page pré-rendue ou un fichier existant répond 200 ; `/scrutins/*` répond 200 avec
+  l'application vide (`app.html`, voir `web/public/_redirects`) ; toute autre adresse répond 404
+  (`404.html`). **Toute nouvelle route doit être pré-rendue ou réécrite** (`prerendre.test.mjs` le
+  vérifie). Un scrutin inexistant (`/scrutins/999999`) répond 200 avec `noindex`.
 - À faire à la main, une fois : déclarer le domaine et le sitemap dans Google Search Console et Bing
   Webmaster Tools.
 

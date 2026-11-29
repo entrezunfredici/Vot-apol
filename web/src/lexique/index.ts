@@ -22,6 +22,7 @@ export const L = {
     modeClair: 'Passer en mode clair',
   },
   seo: {
+    titreAccueil: 'Voteapol — Comment votent les groupes à l’Assemblée nationale',
     accueil: 'Les scrutins publics de l’Assemblée nationale et le vote de chaque groupe politique, à partir des données officielles, avec un lien vers la source.',
     scrutins: 'Rechercher et filtrer les scrutins publics de l’Assemblée nationale : titre, date, nature du vote, résultat.',
     groupes: 'Les groupes politiques de l’Assemblée nationale et le décompte de leurs positions sur les scrutins publics.',
@@ -66,7 +67,7 @@ export const L = {
           'Aucun essai avec un lecteur d’écran (NVDA, JAWS, VoiceOver) ni avec une personne concernée.',
           'Les contrôles automatiques ne détectent qu’une partie des défauts : ils ne remplacent pas un audit.',
           'Sur petit écran, les grands tableaux se font défiler horizontalement.',
-          'Le site a besoin de JavaScript.',
+          'Les recherches, filtres, comparaisons et fiches de scrutin ont besoin de JavaScript.',
         ],
       },
     ],
@@ -129,6 +130,19 @@ export const L = {
     avertissement:
       'Un scrutin public ne représente pas l’ensemble des votes parlementaires. Voteapol décrit des votes, sans note ni classement : une position « contre » n’est pas une opposition au thème général du texte, et une absence n’est jamais comptée comme une abstention.',
     lireMethodologie: 'Lire la méthodologie',
+    presentationTitre: 'Les votes de l’Assemblée nationale sur Voteapol',
+    presentation: [
+      'Voteapol présente les scrutins publics de l’Assemblée nationale depuis le début de la XVIIᵉ législature : pour chaque scrutin, le résultat officiel, le vote de chaque groupe politique et celui des députés.',
+      'Les données viennent de l’open data de l’Assemblée nationale. La date de leur dernière mise à jour est indiquée en bas de page, et chaque scrutin renvoie à sa page officielle. Voteapol n’est pas affilié à l’Assemblée nationale.',
+    ],
+    presentationLiens: 'Pour explorer',
+    liens: {
+      scrutins: 'Tous les scrutins, avec recherche et filtres',
+      groupes: 'Les groupes politiques et leurs positions',
+      textes: 'Les votes texte de loi par texte de loi',
+      comparateur: 'Comparer 2 ou 3 groupes',
+      statistiques: 'Les décomptes par groupe',
+    },
   },
   scrutins: {
     titre: 'Explorateur de scrutins',

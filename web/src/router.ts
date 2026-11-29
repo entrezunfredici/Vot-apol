@@ -7,7 +7,7 @@ import { definirPage, pageDeListe } from './seo'
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: () => import('./pages/AccueilPage.vue'), meta: { titre: L.nav.accueil, description: L.seo.accueil } },
+    { path: '/', component: () => import('./pages/AccueilPage.vue'), meta: { titre: '', description: L.seo.accueil } },
     { path: '/scrutins', component: () => import('./pages/ScrutinsPage.vue'), meta: { titre: L.nav.scrutins, description: L.seo.scrutins } },
     { path: '/scrutins/:id', component: () => import('./pages/ScrutinDetailPage.vue'), meta: { titre: L.nav.scrutins, description: L.seo.scrutins } },
     { path: '/groupes', component: () => import('./pages/GroupesPage.vue'), meta: { titre: L.nav.groupes, description: L.seo.groupes } },

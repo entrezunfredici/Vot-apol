@@ -37,7 +37,8 @@ export function urlCanonique(chemin: string): string {
 }
 
 export function titreComplet(titre: string): string {
-  return titre ? `${raccourcir(titre)} — ${L.marque}` : L.marque
+  // Sans titre : la page d'accueil, qui porte l'intitulé du site.
+  return titre ? `${raccourcir(titre)} — ${L.marque}` : L.seo.titreAccueil
 }
 
 function balise(selecteur: string, nom: 'meta' | 'link', attributs: Record<string, string> | null): void {
