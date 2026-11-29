@@ -17,6 +17,14 @@ URL_REFERENTIELS = os.environ.get(
     "tous_acteurs_mandats_organes_xi_legislature/"
     "AMO30_tous_acteurs_tous_mandats_tous_organes_historique.json.zip",
 )
+URL_DOSSIERS = os.environ.get(
+    "VOTEAPOL_URL_DOSSIERS",
+    "https://data.assemblee-nationale.fr/static/openData/repository/17/loi/"
+    "dossiers_legislatifs/Dossiers_Legislatifs.json.zip",
+)
+URL_SENAT = os.environ.get(
+    "VOTEAPOL_URL_SENAT", "https://data.senat.fr/data/dosleg/dossiers-legislatifs.csv"
+)
 # Racine publique des fichiers de données (ex. https://exemple.workers.dev/data/v1/) : vide = aucune
 # comparaison avec une version publiée (exécution locale, première publication).
 URL_PUBLIEE = os.environ.get("VOTEAPOL_URL_PUBLIEE", "")

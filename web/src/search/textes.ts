@@ -7,6 +7,18 @@ export function filtrerParTexte(lignes: LigneIndex[], texteId: string): LigneInd
   return lignes.filter((l) => l.texte_id === texteId)
 }
 
+/** Thème « Autres » : aucun thème connu, ou scrutin ne nommant aucun texte. */
+export const THEME_AUTRES = 'autres'
+
+/**
+ * Les scrutins d'un thème, d'après le thème de leur texte (ALG-16). Un scrutin sans texte connu est
+ * dans « Autres ». Un texte à plusieurs thèmes figure sous chacun.
+ */
+export function filtrerParTheme(lignes: LigneIndex[], textes: TexteListe[], themeId: string): LigneIndex[] {
+  const themes = new Map(textes.map((t) => [t.id, (t.themes ?? []).map((th) => th.id)]))
+  return lignes.filter((l) => (themes.get(l.texte_id ?? '') ?? [THEME_AUTRES]).includes(themeId))
+}
+
 function simplifier(s: string): string {
   return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/’/g, "'").toLowerCase().trim()
 }

@@ -182,6 +182,7 @@ Tests sur des rapports construits (aucune donnée parlementaire n'est produite) 
 Cahier technique §10 et §11 ; `docs/methodology.md` (garanties 2, 4, 5, 6) ; `.agents/AGENT.md` (« Ce que l'agent NE doit PAS faire », déploiement) ; `.agents/CONVENTIONS.md` (« Règles spécifiques export statique et déploiement ») ; fiches ALG-01, 05, 07, 09, 11, 13.
 
 ## Historique
+- 2026-11-29 : les entrées comprennent `themes_sources_sha256` (contenu extrait des deux sources de thèmes) et `themes_manuels_sha256` (ALG-16).
 - v3 (2026-11-29) : le contenu des tables de corrections entre dans l'empreinte des entrées (étape 1), décision du responsable : sinon une correction ajoutée alors que l'archive ne change pas restait sans effet.
 - v1 (2026-11-03) : première rédaction.
 - v2 (2026-11-18) : questions tranchées ; règle G06 (ALG-14) ajoutée ; statut « Validé ».

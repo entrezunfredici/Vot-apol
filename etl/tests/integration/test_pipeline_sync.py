@@ -26,6 +26,8 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 NUMEROS = (1, 2, 3, 489, 1017, 1302)
 URL_SCRUTINS = "https://data.assemblee-nationale.fr/test/Scrutins.json.zip"
 URL_REFERENTIELS = "https://data.assemblee-nationale.fr/test/AMO30.json.zip"
+URL_DOSSIERS = "https://data.assemblee-nationale.fr/test/Dossiers.json.zip"
+URL_SENAT = "https://data.senat.fr/test/dossiers.csv"
 URL_PUBLIEE = "https://voteapol.example/data/v1/"
 PARAMS = Parametres(min_octets=0, attentes=(0.0, 0.0))
 
@@ -89,6 +91,23 @@ def _zip_referentiels(base: Path, archive: Path) -> bytes:
     return tampon.getvalue()
 
 
+PARAMS_SENAT = Parametres(min_octets=0, attentes=(0.0, 0.0), signature=b"Titr")
+CSV_SENAT = (
+    "Titre;URL du dossier;Thèmes\n"
+    '"projet de loi d\'essai";"http://www.senat.fr/dossier-legislatif/pjl1.html";"Sports"\n'
+).encode("cp1252")
+
+
+def _zip_dossiers() -> bytes:
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(
+            "json/dossierParlementaire/DLR5L17N1.json",
+            json.dumps({"dossierParlementaire": {"uid": "DLR5L17N1"}}),
+        )
+    return tampon.getvalue()
+
+
 @pytest.fixture(scope="module")
 def sources(tmp_path_factory) -> dict[str, bytes]:
     base = tmp_path_factory.mktemp("sources")
@@ -107,6 +126,8 @@ def _cfg(tmp_path: Path, **kw) -> ConfigSync:
         sortie=tmp_path / "data" / "v1",
         url_scrutins=URL_SCRUTINS,
         url_referentiels=URL_REFERENTIELS,
+        url_dossiers=URL_DOSSIERS,
+        url_senat=URL_SENAT,
         url_publiee=kw.pop("url_publiee", URL_PUBLIEE),
         tests_ok=kw.pop("tests_ok", True),
         **kw,
@@ -114,7 +135,10 @@ def _cfg(tmp_path: Path, **kw) -> ConfigSync:
 
 
 def _sync(cfg: ConfigSync, transport: _Transport) -> int:
-    return run_sync(cfg, transport, PARAMS, PARAMS, attendre=lambda _: None)
+    return run_sync(
+        cfg, transport, PARAMS, PARAMS, attendre=lambda _: None,
+        params_dossiers=PARAMS, params_senat=PARAMS_SENAT,
+    )  # fmt: skip
 
 
 def _decision(cfg: ConfigSync) -> dict:
@@ -136,7 +160,13 @@ def _publie(sortie: Path) -> dict[str, bytes]:
 
 def _transport(sources, archive="complet", publie: dict[str, bytes] | None = None) -> _Transport:
     return _Transport(
-        {URL_SCRUTINS: sources[archive], URL_REFERENTIELS: sources["referentiels"], **(publie or {})}
+        {
+            URL_SCRUTINS: sources[archive],
+            URL_REFERENTIELS: sources["referentiels"],
+            URL_DOSSIERS: _zip_dossiers(),
+            URL_SENAT: CSV_SENAT,
+            **(publie or {}),
+        }
     )
 
 
@@ -178,6 +208,15 @@ def test_sync_telechargement_en_echec_bloque_sans_artefact(sources, tmp_path):
 def test_sync_referentiels_indisponibles_bloque(sources, tmp_path):
     transport = _transport(sources)
     transport.pannes.add(URL_REFERENTIELS)
+    cfg = _cfg(tmp_path)
+    assert _sync(cfg, transport) == 1
+    assert "G01" in _ids(_decision(cfg))
+
+
+@pytest.mark.parametrize("url", [URL_DOSSIERS, URL_SENAT])
+def test_sync_source_des_themes_indisponible_bloque(sources, tmp_path, url):
+    transport = _transport(sources)
+    transport.pannes.add(url)
     cfg = _cfg(tmp_path)
     assert _sync(cfg, transport) == 1
     assert "G01" in _ids(_decision(cfg))

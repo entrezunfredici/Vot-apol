@@ -202,6 +202,7 @@ Les questions ouvertes du brouillon sont tranchées selon les recommandations de
 `docs/analyse-donnees-sources.md`, cahier technique §5.2 (règles 1, 2, 8, 10) et §5.3 (fichier corrompu au milieu de l'archive), `docs/methodology.md` (garanties 2 et 4).
 
 ## Historique
+- 2026-11-29 : profil `dossiers` ajouté pour ALG-16 (archive des dossiers législatifs ; noms `json/dossierParlementaire/…` et `json/document/…`, sans législature ni numérotation ; mêmes limites).
 - v3 (2026-11-18) : profils de lecture (`scrutins` par défaut, `referentiels` pour ALG-09).
 - v1 (2026-10-25) : première rédaction.
 - v2 (2026-11-11) : validée. Ajout des champs `motif_echec` et `liens_symboliques_ignores` au rapport ; questions ouvertes tranchées.

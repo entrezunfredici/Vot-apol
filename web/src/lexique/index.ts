@@ -133,7 +133,7 @@ export const L = {
     presentationTitre: 'Les votes de l’Assemblée nationale sur Voteapol',
     presentation: [
       'Voteapol présente les scrutins publics de l’Assemblée nationale depuis le début de la XVIIᵉ législature : pour chaque scrutin, le résultat officiel, le vote de chaque groupe politique et celui des députés.',
-      'Les données viennent de l’open data de l’Assemblée nationale. La date de leur dernière mise à jour est indiquée en bas de page, et chaque scrutin renvoie à sa page officielle. Voteapol n’est pas affilié à l’Assemblée nationale.',
+      'Les données viennent de l’open data de l’Assemblée nationale. La date de leur dernière mise à jour est indiquée en bas de page, et chaque scrutin renvoie à sa page officielle. Thèmes : Sénat (data.senat.fr, Licence Ouverte) et Assemblée nationale. Voteapol n’est affilié à aucune de ces institutions.',
     ],
     presentationLiens: 'Pour explorer',
     liens: {
@@ -286,6 +286,19 @@ export const L = {
     choisir: 'Choisissez un texte pour voir les chiffres des groupes.',
     colTexte: 'Texte',
     colCommuns: 'Scrutins communs',
+  },
+  themes: {
+    champ: 'Thème',
+    titre: 'Thèmes du texte',
+    tous: 'Tous les thèmes',
+    note: 'Un texte peut avoir plusieurs thèmes. « Autres » réunit les scrutins sans thème connu.',
+    origines: {
+      senat: 'thème attribué par le Sénat',
+      commission: 'commission de l’Assemblée saisie au fond',
+      assemblee: 'thème renseigné par l’Assemblée nationale',
+      manuel: 'classement du site',
+      defaut: 'aucun thème connu',
+    },
   },
   filtreGroupe: {
     titre: 'Position d’un groupe',
@@ -475,6 +488,15 @@ export const L = {
         titre: 'Nature des votes',
         paragraphes: [
           'La nature d’un vote (amendement, article, motion…) est déduite du titre officiel par des règles explicites et versionnées. Ce n’est pas une certitude : les natures à vérifier sont signalées.',
+        ],
+      },
+      {
+        id: 'themes',
+        titre: 'Thèmes',
+        paragraphes: [
+          'Le thème est celui du texte nommé dans le titre du scrutin. Il vient, dans cet ordre : des thèmes attribués par le Sénat à son dossier ; à défaut, de la commission permanente de l’Assemblée saisie au fond ; à défaut, du thème renseigné par l’Assemblée nationale.',
+          'Le site peut ajouter ses propres thèmes : ils sont signalés comme tels, avec leur motif. Un texte sans aucun thème, et un scrutin qui ne nomme aucun texte, sont rangés dans « Autres ».',
+          'Un texte peut avoir plusieurs thèmes : les nombres de scrutins par thème ne s’additionnent pas. Aucun classement par mots-clés n’est appliqué.',
         ],
       },
       {

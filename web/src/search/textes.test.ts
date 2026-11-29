@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LigneIndex, TexteListe } from '../data'
-import { chercherTextes, filtrerParTexte, grouperParTexte, trouverTexte } from './textes'
+import { chercherTextes, filtrerParTexte, filtrerParTheme, grouperParTexte, trouverTexte } from './textes'
 
 const texte = (id: string, libelle: string): TexteListe => ({
   id,
@@ -16,6 +16,17 @@ const LIGNES = [ligne('1', 'ta'), ligne('2', 'tb'), ligne('3', null), ligne('4',
 describe('textes', () => {
   it('filtre les scrutins d’un texte', () => {
     expect(filtrerParTexte(LIGNES, 'ta').map((l) => l.id)).toEqual(['1', '4'])
+  })
+
+  it('filtre par thème ; un scrutin sans texte est dans « Autres »', () => {
+    const avec = (t: TexteListe, ...ids: string[]) => ({
+      ...t,
+      themes: ids.map((id) => ({ id, origine: 'senat' as const, motif: null })),
+    })
+    const textes = [avec(TEXTES[0], 'agriculture', 'societe'), avec(TEXTES[1], 'energie')]
+    expect(filtrerParTheme(LIGNES, textes, 'societe').map((l) => l.id)).toEqual(['2'])
+    expect(filtrerParTheme(LIGNES, textes, 'energie').map((l) => l.id)).toEqual(['1', '4'])
+    expect(filtrerParTheme(LIGNES, textes, 'autres').map((l) => l.id)).toEqual(['3'])
   })
 
   it('reconnaît un libellé saisi, accents et apostrophe indifférents', () => {

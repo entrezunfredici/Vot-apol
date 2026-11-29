@@ -237,16 +237,32 @@ export interface FichierStats {
   selections: { id: string; filtres: string; nombre_scrutins: number; groupes: StatsGroupe[] }[]
 }
 
+/** Thème proposé au filtre (ALG-16). */
+export interface Theme {
+  id: string
+  libelle: string
+}
+
+/** Thème d'un texte et la source qui le donne ; `motif` seulement pour un classement du site. */
+export interface ThemeTexte {
+  id: string
+  origine: 'senat' | 'commission' | 'assemblee' | 'manuel' | 'defaut'
+  motif: string | null
+}
+
 export interface TexteListe {
   id: string
   libelle: string
   nombre_scrutins: number
   premiere_date: string
   derniere_date: string
+  /** absent des données publiées avant les thèmes */
+  themes?: ThemeTexte[]
 }
 
 export interface FichierTextes {
   regles_version: string
+  liste_themes?: Theme[]
   textes: TexteListe[]
 }
 

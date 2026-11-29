@@ -2,7 +2,7 @@
 
 Explorateur public des scrutins de l'Assemblée nationale (XVIIe législature) : retrouver un vote, voir comment chaque groupe politique a voté, et remonter à la source officielle.
 
-> **Statut : première version en ligne.** La chaîne complète tourne : téléchargement quotidien, ETL (14 algorithmes, `docs/algorithmes/`), vérification, décision de publication soumise à validation humaine, puis site statique sur Cloudflare (`docs/deployment.md`). Restent à faire notamment le filtre par sujet, les tests de composants et la vérification sur d'autres navigateurs ; l'état détaillé est dans `.agents/CHANGELOG_AGENT.md`. Le cahier technique et la maquette décrivent parfois l'objectif plutôt que l'existant.
+> **Statut : première version en ligne.** La chaîne complète tourne : téléchargement quotidien, ETL (16 algorithmes, `docs/algorithmes/`), vérification, décision de publication soumise à validation humaine, puis site statique sur Cloudflare (`docs/deployment.md`). Restent à faire notamment les tests de composants et la vérification sur d'autres navigateurs ; l'état détaillé est dans `.agents/CHANGELOG_AGENT.md`. Le cahier technique et la maquette décrivent parfois l'objectif plutôt que l'existant.
 
 ## Principes
 

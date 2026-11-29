@@ -11,11 +11,13 @@ import {
   chargerIndexComplet,
   chargerTexte,
   chargerTextes,
+  chargerThemes,
   etiquetteGroupe,
   type FichierTexte,
   type GroupeListe,
   type LigneIndex,
   type TexteListe,
+  type Theme,
 } from '../data'
 import { dateCourte, nombre } from '../format'
 import { L } from '../lexique'
@@ -41,6 +43,16 @@ const numero = computed(() => Number(route.query.page) || 1)
 // Les noms ne bloquent jamais la page : sans eux, l'identifiant s'affiche.
 const groupes = shallowRef<Map<string, GroupeListe> | null>(null)
 void chargerGroupes().then((g) => (groupes.value = g), () => undefined)
+
+// Les thèmes ne bloquent jamais la page.
+const libellesThemes = shallowRef<Theme[]>([])
+void chargerThemes().then((t) => (libellesThemes.value = t?.themes ?? []), () => undefined)
+const themesDuTexte = computed(() =>
+  (texte.value?.entree.themes ?? []).flatMap((t) => {
+    const theme = libellesThemes.value.find((l) => l.id === t.id)
+    return theme ? [{ ...t, libelle: theme.libelle }] : []
+  }),
+)
 
 async function charger(): Promise<void> {
   const demande = id.value
@@ -96,6 +108,19 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
           {{ L.textes.scrutins(nombre(texte.entree.nombre_scrutins)) }} ·
           {{ L.textes.periode(dateCourte(texte.entree.premiere_date), dateCourte(texte.entree.derniere_date)) }}
         </p>
+        <ul
+          v-if="themesDuTexte.length"
+          class="mt-2 flex flex-col gap-1 text-[13px]"
+          :aria-label="L.themes.titre"
+        >
+          <li
+            v-for="t in themesDuTexte"
+            :key="t.id"
+          >
+            <RouterLink :to="{ path: '/scrutins', query: { theme: t.id } }">{{ t.libelle }}</RouterLink>
+            <span class="text-ink-3"> · {{ L.themes.origines[t.origine] }}<template v-if="t.motif"> : {{ t.motif }}</template></span>
+          </li>
+        </ul>
         <p class="mt-1 text-[13px] text-ink-3">{{ L.textes.note }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <RouterLink

@@ -22,6 +22,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--db", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--manifeste-precedent", default=None, help="manifeste.json de la version publiée")
+    s.add_argument("--dossiers", default=None, help="archive des dossiers législatifs (thèmes)")
+    s.add_argument("--senat", default=None, help="CSV des dossiers législatifs du Sénat (thèmes)")
+    s.add_argument("--zip", default=None, help="archive des scrutins (liens vers les dossiers)")
     s = sub.add_parser("sync", help="télécharger, importer, exporter, vérifier et décider (ALG-12)")
     s.add_argument("--workdir", required=True, help="archives, base, journaux, decision.json")
     s.add_argument("--out", required=True, help="répertoire exporté (artefact à déployer)")
@@ -62,4 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         return pipeline.run_autoriser(a.decision, a.data, a.approuvee)
     if a.cmd == "verifier-deploiement":
         return pipeline.run_verifier_deploiement(a.url_publiee, a.data)
-    return pipeline.run_export(a.db, a.out, manifeste_precedent=a.manifeste_precedent)
+    return pipeline.run_export(
+        a.db, a.out, manifeste_precedent=a.manifeste_precedent,
+        dossiers=a.dossiers, senat=a.senat, scrutins=a.zip,
+    )  # fmt: skip

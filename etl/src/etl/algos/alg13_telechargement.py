@@ -20,12 +20,15 @@ from ..models import MIO, Parametres, RapportTelechargement, Reponse, Stockage, 
 
 _ENTETES_RETENUS = ("etag", "last-modified", "content-length", "content-type", "date")
 _REDIRECTIONS = (301, 302, 303, 307, 308)
-_SIGNATURE_ZIP = b"PK\x03\x04"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 PARAMETRES_SCRUTINS = Parametres()
 # profil « référentiels de noms » (ALG-13) : archive AMO30 de 13,7 Mio observés
 PARAMETRES_REFERENTIELS = Parametres(max_octets=100 * MIO, min_octets=5 * MIO)
+
+# profils d'ALG-16 : dossiers législatifs (11 Mio observés) et CSV du Sénat (3,6 Mio, pas un ZIP)
+PARAMETRES_DOSSIERS = Parametres(max_octets=100 * MIO, min_octets=2 * MIO)
+PARAMETRES_SENAT = Parametres(max_octets=50 * MIO, min_octets=MIO, signature=b"Titr")
 
 
 class ErreurReseau(Exception):
@@ -298,7 +301,7 @@ def telecharger(
         stockage.abandonner(temp)
         return echec("trop_petit")
     # ALG-13.9 : format minimal (signature d'un ZIP)
-    if debut_flux != _SIGNATURE_ZIP:
+    if not debut_flux.startswith(params.signature):
         stockage.abandonner(temp)
         return echec("pas_un_zip")
     # ALG-13.10 : fraîcheur annoncée par la source (avertissement seulement)

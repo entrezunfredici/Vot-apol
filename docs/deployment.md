@@ -11,7 +11,7 @@ l'alimente, la validation humaine et la restauration. Les règles de décision s
 sync (une fois par jour, ou à la demande)
   ├─ tests (pytest, vitest)                      -> G05
   ├─ etl sync                                    -> decision.json + dist-data/data/v1
-  │    ALG-13 télécharger les scrutins et les référentiels (AMO30)
+  │    ALG-13 télécharger les scrutins, les référentiels (AMO30), les dossiers législatifs et le CSV du Sénat
   │    ALG-12.1 « rien à faire » si TOUTES les entrées sont identiques à la version publiée
   │    ALG-01/02/04/06/07 import dans une base neuve, puis ALG-05
   │    ALG-09 noms des groupes et des députés
@@ -115,6 +115,8 @@ Variables d'environnement facultatives : `VOTEAPOL_URL_SCRUTINS`, `VOTEAPOL_URL_
   on ne prend jamais une panne pour une première publication.
 - **Référentiels indisponibles ou illisibles** : la décision bloque (G01) ; sans eux les libellés des
   groupes et des députés régresseraient en « non résolu ».
+- **Sources des thèmes indisponibles ou illisibles** (dossiers législatifs, CSV du Sénat) : la décision
+  bloque ; la version en ligne reste en place.
 - **Nom modifié par le référentiel** : comparé aux fichiers `groupes.json` et `deputes.json` publiés
   (la base est reconstruite à chaque exécution) ; une différence demande une validation (V06).
 - **Republication forcée** : `workflow_dispatch` avec `forcer` ; demande une validation (V08).

@@ -321,3 +321,14 @@
 **Vérifié** : eslint, front 95 tests, build ; rendu émulé à 360 px et alignement mesuré à 360 et 320 px.
 
 **Ce qui n’est PAS couvert** : pas revu sur un vrai téléphone ; ALG-14 version 3 (textes) en brouillon, à valider avant le code ; alertes SonarCloud non marquées.
+
+### 2026-11-29 — Thèmes (ALG-16) : export et filtre
+
+- ETL : deux sources de plus (dossiers législatifs, CSV du Sénat), cascade Sénat → commission → champ de l'Assemblée → manuel (`etl/themes_manuels.json`, vide) → « Autres ».
+- Front : filtre « Thème » (Scrutins), thèmes et leur source sur la page d'un texte, méthodologie et pied de page (mention des sources).
+
+**Vérifié** : synchro réelle (10 175 scrutins, ALG-14 sans écart) : Sénat 217 textes, commission 33, Assemblée 0, « Autres » 47 (+ 30 scrutins sans texte) ; front 96 tests, eslint, build ; filtre contrôlé dans Chrome (bureau et 360 px).
+
+**Ce qui n'est PAS couvert** : rien n'est déployé ; workflow non exécuté sur GitHub ; ALG-14 ne contrôle pas les thèmes ; pas de thèmes dans le comparateur ni les statistiques.
+
+**Incident** : une commande de contrôle a supprimé la copie locale `web/public/data/v1` (ignorée par Git) ; remplacée par l'export de la synchro ci-dessus.

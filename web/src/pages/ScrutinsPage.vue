@@ -13,6 +13,7 @@ import {
   chargerGroupes,
   chargerIndexComplet,
   chargerTextes,
+  chargerThemes,
   etiquetteGroupe,
   type Categorie,
   type GroupeListe,
@@ -20,6 +21,7 @@ import {
   type PositionMajoritaireValeur,
   type Resultat,
   type TexteListe,
+  type Theme,
 } from '../data'
 import { nombre } from '../format'
 import { L, libelleCategorie, libelleResultat } from '../lexique'
@@ -29,6 +31,7 @@ import {
   creerRecherche,
   filtrerParGroupe,
   filtrerParTexte,
+  filtrerParTheme,
   paginer,
   trier,
   type Filtres,
@@ -168,6 +171,18 @@ const texteChoisi = computed(() => (textes.value?.some((t) => t.id === texte('te
 // Même règle que pour le groupe : pas de liste non filtrée à la place de la liste demandée.
 const attenteTexte = computed(() => texte('texte') !== '' && !textesCharges.value)
 
+// --- Filtre par thème --------------------------------------------------------------------------------
+
+// Même principe : sans thèmes publiés, pas de filtre ; jamais de liste non filtrée à sa place.
+const themes = shallowRef<{ themes: Theme[]; textes: TexteListe[] } | null>(null)
+const themesCharges = ref(false)
+void chargerThemes()
+  .then((t) => (themes.value = t), () => undefined)
+  .finally(() => (themesCharges.value = true))
+
+const themeChoisi = computed(() => (themes.value?.themes.some((t) => t.id === texte('theme')) ? texte('theme') : ''))
+const attenteTheme = computed(() => texte('theme') !== '' && !themesCharges.value)
+
 // --- Résultats ----------------------------------------------------------------------------------------
 
 const lignes = computed(() => index.donnees.value ?? [])
@@ -181,10 +196,11 @@ const retenus = computed(() => {
     l = filtrerParGroupe(l, historique.value.lignes, positionGroupe.value)
   }
   if (texteChoisi.value) l = filtrerParTexte(l, texteChoisi.value)
+  if (themeChoisi.value && themes.value) l = filtrerParTheme(l, themes.value.textes, themeChoisi.value)
   return trier(l, tri.value)
 })
 const page = computed(() => paginer(retenus.value, pageDemandee.value, TAILLE_PAGE))
-const nbFiltres = computed(() => compterFiltresActifs(filtres.value) + (groupeChoisi.value ? 1 : 0) + (texteChoisi.value ? 1 : 0))
+const nbFiltres = computed(() => compterFiltresActifs(filtres.value) + (groupeChoisi.value ? 1 : 0) + (texteChoisi.value ? 1 : 0) + (themeChoisi.value ? 1 : 0))
 const effectifs = computed(() => {
   const n = new Map<Categorie, number>()
   for (const l of lignes.value) n.set(l.categorie.valeur, (n.get(l.categorie.valeur) ?? 0) + 1)
@@ -279,6 +295,30 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
             <p class="mt-2 text-xs text-ink-3">{{ L.scrutins.categorieNote }}</p>
           </div>
         </fieldset>
+
+        <div
+          v-if="themes"
+          class="min-w-0 border-t border-line py-3"
+        >
+          <label class="block text-xs font-semibold text-ink-2">
+            {{ L.themes.champ }}
+            <select
+              class="mt-1 w-full min-w-0 rounded-md border border-line bg-surface px-1.5 py-1.5 text-xs font-normal"
+              :value="themeChoisi"
+              @change="maj({ theme: ($event.target as HTMLSelectElement).value })"
+            >
+              <option value="">{{ L.themes.tous }}</option>
+              <option
+                v-for="t in themes.themes"
+                :key="t.id"
+                :value="t.id"
+              >
+                {{ t.libelle }}
+              </option>
+            </select>
+          </label>
+          <p class="mt-1.5 text-xs text-ink-3">{{ L.themes.note }}</p>
+        </div>
 
         <div
           v-if="textes"
@@ -393,7 +433,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
             class="text-[13px] text-ink-2"
             role="status"
           >
-            <template v-if="!index.chargement.value && !attenteGroupe && !attenteTexte">
+            <template v-if="!index.chargement.value && !attenteGroupe && !attenteTexte && !attenteTheme">
               {{ L.scrutins.nombreRetenu(nombre(retenus.length), nombre(lignes.length)) }}<template v-if="nbFiltres">
                 · {{ L.scrutins.filtresActifs(nbFiltres) }}
               </template>
@@ -418,7 +458,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           @reessayer="chargerHistorique"
         />
         <SkeletonRows
-          v-else-if="index.chargement.value || attenteGroupe || attenteTexte"
+          v-else-if="index.chargement.value || attenteGroupe || attenteTexte || attenteTheme"
           :lignes="8"
         />
         <EmptyPanel

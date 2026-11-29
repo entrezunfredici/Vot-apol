@@ -146,6 +146,7 @@ Les tests utilisent un **serveur HTTP local** de test (aucun accès au réseau p
 Cahier technique §5.2 (règles 9 et 10), §10 (points 1, 2 et 6) ; `.agents/DECISIONS.md` (2026-10-22 « Source : open data officiel, pas de scraping ») ; `docs/methodology.md` (garantie 4) ; `.agents/CONVENTIONS.md` (bibliothèque standard en priorité) ; fiches ALG-01, 04, 12.
 
 ## Historique
+- 2026-11-29 : deux téléchargements de plus (ALG-16) : dossiers législatifs (min. 2 Mio) et CSV du Sénat (min. 1 Mio, hôte `data.senat.fr`). La signature attendue de l'étape 9 devient un paramètre (`PK\x03\x04` par défaut, `Titr` pour le CSV).
 - v1 (2026-11-03) : première rédaction.
 - v3 (2026-11-18) : questions 2 et 4 tranchées (404 = première publication, conservation 30 jours) ; statut « Validé ».
 - v2 (2026-11-14) : adresse officielle vérifiée, archive téléchargée et lue (9 895 scrutins), en-têtes observés, profil des référentiels de noms.

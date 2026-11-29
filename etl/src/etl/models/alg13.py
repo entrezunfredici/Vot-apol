@@ -22,6 +22,7 @@ class Parametres:
     retry_after_max: float = 120.0
     fraicheur_jours: int = 90
     taille_bloc: int = MIO
+    signature: bytes = b"PK\x03\x04"  # premiers octets attendus (4 au plus) : ZIP par défaut
     user_agent: str = "voteapol-etl (donnees ouvertes; telechargement quotidien)"
 
 

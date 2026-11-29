@@ -226,3 +226,9 @@ Remplace « Pas de pré-rendu » ci-dessus, pour ces pages seulement.
 - **Décision** (validée par le responsable) : HTML enregistré depuis Chrome après le build, pour que le contenu soit lisible par les robots qui n'exécutent pas JavaScript.
 - **Alternatives écartées** : gabarits HTML écrits à part (risque d'écart avec ce que voient les visiteurs) ; rendu serveur de Vue (les pages chargent leurs données après montage, il aurait fallu les refondre) ; fiches de scrutin (limite de 20 000 fichiers).
 - **Conséquences** : le déploiement exige Chrome ; le contenu figé est remplacé par l'application une fois ses données chargées, ou immédiatement si l'adresse porte des paramètres.
+
+## 2026-11-29 — Thèmes en cascade (ALG-16)
+
+- **Décision** (responsable) : thèmes du Sénat ; à défaut commission de l'Assemblée saisie au fond ; à défaut champ thème de l'Assemblée ; thèmes manuels possibles ; sinon « Autres ».
+- **Alternatives écartées** : champ thème de l'Assemblée seul (quasi vide) ; classement par mots-clés ou par modèle (non vérifiable).
+- **Conséquences** : la synchronisation dépend aussi de `data.senat.fr` ; une panne de cette source bloque la publication. Les libellés de deux sources se mêlent dans une même liste (« Défense » est un seul thème).

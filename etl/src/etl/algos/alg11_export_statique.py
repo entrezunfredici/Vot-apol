@@ -35,6 +35,7 @@ from .alg15_rattachement_texte import (
     rattacher_texte,
     suggerer_rapprochements,
 )
+from .alg16_theme_texte import liste_themes, themes_du_texte
 
 SCHEMA = "v1"
 URL_OFFICIELLE = "https://www.assemblee-nationale.fr/dyn/17/scrutins/{numero}"
@@ -370,13 +371,27 @@ def _indicateurs_dict(i) -> dict[str, Any]:
 
 
 def _fichiers_textes(
-    cumuls: _Cumuls, referentiels: ReferentielsExport, params: ParametresExport
+    cumuls: _Cumuls,
+    referentiels: ReferentielsExport,
+    params: ParametresExport,
+    contexte: ContexteExport,
 ) -> dict[str, bytes]:
     """ALG-11.7b : `textes.json` et un fichier par texte, indicateurs d'ALG-10 sur ses scrutins."""
     libelles = {g: lib for g, (lib, _) in referentiels.groupes.items()}
     fichiers: dict[str, bytes] = {}
     liste = []
+    utilises: dict[str, str] = {}
     for tid, texte in sorted(cumuls.textes.items()):
+        # ALG-11.7c : thèmes du texte (ALG-16)
+        cites = (contexte.dossiers_cites[s] for s in texte.scrutins if s in contexte.dossiers_cites)
+        trouves, signalement = themes_du_texte(
+            texte.cle, tid, cites, contexte.index_dossiers, contexte.themes_senat,
+            contexte.themes_manuels,
+        )  # fmt: skip
+        if signalement:
+            cumuls.avertissements_textes.append(signalement)
+        utilises.update((t.id, t.libelle) for t in trouves)
+        themes = [{"id": t.id, "origine": t.origine, "motif": t.motif} for t in trouves]
         indicateurs = calculer_indicateurs(
             texte.lignes, texte.votes, f"texte {tid}", params.bornes, libelles
         )
@@ -384,6 +399,7 @@ def _fichiers_textes(
             {
                 "id": tid,
                 "libelle": texte.libelle,
+                "themes": themes,
                 "scrutins": texte.scrutins,
                 "groupes": [_indicateurs_dict(i) for i in indicateurs],
             }
@@ -396,12 +412,26 @@ def _fichiers_textes(
                 "nombre_scrutins": len(texte.scrutins),
                 "premiere_date": min(texte.dates),
                 "derniere_date": max(texte.dates),
+                "themes": themes,
             }
         )
     # date du dernier scrutin décroissante, puis libellé : jamais selon un indicateur
     liste.sort(key=lambda t: (t["libelle"].casefold(), t["id"]))
     liste.sort(key=lambda t: t["derniere_date"], reverse=True)
-    fichiers["textes.json"] = serialiser({"regles_version": VERSION_REGLES_TEXTES, "textes": liste})
+    fichiers["textes.json"] = serialiser(
+        {
+            "regles_version": VERSION_REGLES_TEXTES,
+            "liste_themes": liste_themes(utilises, contexte.themes_manuels),
+            "textes": liste,
+        }
+    )
+    cumuls.avertissements_textes.extend(
+        f"theme_manuel_sans_texte : {t}"
+        for t in sorted(set(contexte.themes_manuels.attributions) - set(cumuls.textes))
+    )
+    cumuls.avertissements_textes.extend(
+        f"theme_senat_non_reconnu : {t}" for t in contexte.themes_senat.non_reconnus
+    )
     return fichiers
 
 
@@ -566,7 +596,7 @@ def exporter(
     fichiers["stats.json"] = serialiser(_stats(cumuls, referentiels, params))
     # ALG-11.7b : fichiers par texte et signalements à relire (ALG-15)
     try:
-        fichiers.update(_fichiers_textes(cumuls, referentiels, params))
+        fichiers.update(_fichiers_textes(cumuls, referentiels, params, contexte))
     except ErreurDonnee as exc:
         return echec("erreur_donnee", str(exc))
     rapport.avertissements.extend(_signalements_textes(cumuls, contexte))
@@ -684,7 +714,11 @@ def _verifier_references(fichiers: dict[str, bytes], contexte: ContexteExport) -
     if meta["nombre_groupes"] != len(groupes):
         return "meta.nombre_groupes ≠ groupes.json"
     deputes = {d["id"] for d in json.loads(fichiers["deputes.json"])["deputes"]}
-    textes = {t["id"]: t for t in json.loads(fichiers["textes.json"])["textes"]}
+    catalogue = json.loads(fichiers["textes.json"])
+    textes = {t["id"]: t for t in catalogue["textes"]}
+    themes = {t["id"] for t in catalogue["liste_themes"]}
+    if any(th["id"] not in themes for t in textes.values() for th in t["themes"]):
+        return "texte avec un thème absent de la liste"
     rattaches: Counter = Counter()
     for fragment in json.loads(fichiers["scrutins-index.json"])["fragments"]:
         if fragment["fichier"] not in fichiers:

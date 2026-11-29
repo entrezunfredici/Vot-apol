@@ -117,6 +117,17 @@ PROFIL_REFERENTIELS = ProfilLecture(
     avec_numerotation=False,
 )
 
+# archive des dossiers législatifs (ALG-16)
+PROFIL_DOSSIERS = ProfilLecture(
+    nom="dossiers",
+    motif_nom=re.compile(r"json/(?:dossierParlementaire|document)/[A-Z][A-Z0-9-]*?(?P<num>[0-9]{1,9})\.json"),
+    forme_nom=re.compile(r"(?:DL|PION|PRJL|PNRE|RAPP)[A-Z0-9-]*\.json"),
+    ignorees=None,
+    racines=("dossierParlementaire", "document"),
+    avec_legislature=False,
+    avec_numerotation=False,
+)
+
 _LECTEUR = re.compile(r"[A-Za-z]:")
 
 

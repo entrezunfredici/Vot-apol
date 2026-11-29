@@ -68,6 +68,12 @@ from .alg15 import (
     CorrectionTexte,
     Rattachement,
 )
+from .alg16 import (
+    IndexDossiers,
+    ThemesManuels,
+    ThemesSenat,
+    ThemeTexte,
+)
 from .commun import (
     POSITIONS_VOTE,
     Comptages,
@@ -109,6 +115,7 @@ __all__ = [
     "EntreesDecision",
     "GroupeAControler",
     "GroupeNormalise",
+    "IndexDossiers",
     "IndicateursGroupe",
     "LigneCorrection",
     "LigneGroupe",
@@ -142,6 +149,9 @@ __all__ = [
     "ScrutinRefuse",
     "Stockage",
     "Temporaire",
+    "ThemeTexte",
+    "ThemesManuels",
+    "ThemesSenat",
     "Transport",
     "Votant",
 ]

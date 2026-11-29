@@ -256,22 +256,34 @@ SCHEMA_STATS = Objet(
         ),
     }
 )  # fmt: skip
+_THEMES_TEXTE = Liste(
+    Objet(
+        {
+            "id": _S, "motif": OuNul(_S),
+            "origine": Enum(("senat", "commission", "assemblee", "manuel", "defaut")),
+        }
+    )
+)  # fmt: skip
 SCHEMA_TEXTES = Objet(
     {
         "regles_version": _S,
+        "liste_themes": Liste(Objet({"id": _S, "libelle": Chaine(non_vide=True)})),
         "textes": Liste(
             Objet(
                 {
                     "id": _S, "libelle": Chaine(non_vide=True), "nombre_scrutins": Entier(1),
-                    "premiere_date": _S, "derniere_date": _S,
+                    "premiere_date": _S, "derniere_date": _S, "themes": _THEMES_TEXTE,
                 }
             )
         ),
     }
 )  # fmt: skip
 SCHEMA_TEXTE = Objet(
-    {"id": _S, "libelle": Chaine(non_vide=True), "scrutins": Liste(_S), "groupes": Liste(_INDICATEURS)}
-)
+    {
+        "id": _S, "libelle": Chaine(non_vide=True), "themes": _THEMES_TEXTE,
+        "scrutins": Liste(_S), "groupes": Liste(_INDICATEURS),
+    }
+)  # fmt: skip
 SCHEMA_QUALITE = Objet(
     {
         "schema": _S, "statut_reconciliation": _S, "nombre_scrutins": _I,

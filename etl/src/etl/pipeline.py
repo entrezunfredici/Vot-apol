@@ -29,9 +29,11 @@ from .algos import (
     alg11_export_statique,
     alg11_schemas,
     alg15_rattachement_texte,
+    alg16_theme_texte,
 )
 from .algos.alg01_archive import (
     LIMITES_PAR_DEFAUT,
+    PROFIL_DOSSIERS,
     PROFIL_REFERENTIELS,
     PROFIL_SCRUTINS,
     ErreurSource,
@@ -66,13 +68,29 @@ from .algos.alg12_garde_fou_deploiement import (
     verifier_deploiement,
 )
 from .algos.alg13_telechargement import (
+    PARAMETRES_DOSSIERS,
     PARAMETRES_REFERENTIELS,
     PARAMETRES_SCRUTINS,
+    PARAMETRES_SENAT,
     ErreurReseau,
     telecharger,
 )
 from .algos.alg15_rattachement_texte import ErreurCorrectionsTextes, charger_corrections_textes
-from .config import DATA_DIR, SOURCE_URL, URL_REFERENTIELS, URL_SCRUTINS
+from .algos.alg16_theme_texte import (
+    ErreurSenat,
+    ErreurThemes,
+    charger_themes_manuels,
+    indexer_dossiers,
+    lire_themes_senat,
+)
+from .config import (
+    DATA_DIR,
+    SOURCE_URL,
+    URL_DOSSIERS,
+    URL_REFERENTIELS,
+    URL_SCRUTINS,
+    URL_SENAT,
+)
 from .io.db import (
     DepotSqlite,
     appliquer_migrations,
@@ -100,6 +118,7 @@ from .models import (
     DecisionPublication,
     EntreeAcceptee,
     EntreesDecision,
+    IndexDossiers,
     LotScrutin,
     Parametres,
     RapportExport,
@@ -109,12 +128,15 @@ from .models import (
     RapportTelechargement,
     ScrutinAControler,
     ScrutinRefuse,
+    ThemesManuels,
+    ThemesSenat,
     Transport,
 )
 
 ECARTS_CONNUS = Path(__file__).parents[2] / "ecarts_connus.json"
 CORRECTIONS_CLASSIFICATION = Path(__file__).parents[2] / "corrections_classification.json"
 CORRECTIONS_TEXTES = Path(__file__).parents[2] / "corrections_textes.json"
+THEMES_MANUELS = Path(__file__).parents[2] / "themes_manuels.json"
 JOURNAUX = DATA_DIR / "journaux"
 
 
@@ -158,6 +180,7 @@ def version_algorithmes() -> str:
         alg02_normalisation, alg03_position_majoritaire, alg04_extraction_scrutin,
         alg06_mises_au_point, alg08_classification, alg09_resolution_noms,
         alg10_indicateurs_groupe, alg11_export_statique, alg11_schemas, alg15_rattachement_texte,
+        alg16_theme_texte,
     )  # fmt: skip
     return calculer_version_etl(Path(m.__file__).read_text(encoding="utf-8") for m in modules)
 
@@ -248,6 +271,7 @@ def executer_import(
     dry_run: bool = False,
     journal_dir: str | Path | None = None,
     source_url: str | None = None,
+    dossiers_cites: dict[str, str] | None = None,
 ) -> tuple[RapportImport, RapportLecture, list[ScrutinAControler], Path]:
     """ALG-01 -> 02 -> 04 -> 06 -> 07 ; renvoie (rapport, lecture, lots à contrôler, journal).
 
@@ -255,6 +279,8 @@ def executer_import(
     """
     entrees, lecture = lire_source(zip_path)
     a_controler: list[ScrutinAControler] = []
+    if dossiers_cites is not None:
+        dossiers_cites.update(_dossiers_cites(entrees))
     flux = preparer_flux(entrees, importe_le, version_etl(), a_controler, source_url)
     depot = DepotSqlite(db_path, lecture_seule=dry_run)
 
@@ -277,6 +303,17 @@ def executer_import(
         signal.signal(signal.SIGINT, ancien)
     chemin = ecrire_journal_import(rapport, journal_dir or JOURNAUX)
     return rapport, lecture, a_controler, chemin
+
+
+def _dossiers_cites(entrees: list[EntreeAcceptee]) -> dict[str, str]:
+    """ALG-16.3 : scrutin -> dossier législatif, quand la source le renseigne."""
+    cites = {}
+    for entree in entrees:
+        scrutin = entree.document_json["scrutin"]
+        dossier = ((scrutin.get("objet") or {}).get("dossierLegislatif") or {}).get("dossierRef")
+        if isinstance(dossier, str):
+            cites[scrutin["uid"]] = dossier
+    return cites
 
 
 def nombre_scrutins_attendu(rapport: RapportImport) -> int:
@@ -371,6 +408,16 @@ def _ecarts_publies(reconciliation, connus) -> list[dict]:
     return publies
 
 
+def empreintes_themes(
+    index: IndexDossiers, senat: ThemesSenat, manuels: ThemesManuels
+) -> dict[str, str]:
+    """ALG-12.1 : contenu extrait des sources de thèmes (pas les fichiers) et thèmes manuels."""
+    return {
+        "themes_sources_sha256": hashlib.sha256(serialiser([asdict(index), asdict(senat)])).hexdigest(),
+        "themes_manuels_sha256": hashlib.sha256(serialiser(asdict(manuels))).hexdigest(),
+    }
+
+
 def empreintes_corrections(classification, textes) -> dict[str, str]:
     """ALG-12.1 : empreinte du contenu des tables de corrections manuelles.
 
@@ -416,11 +463,18 @@ def executer_export(
     referentiels_sha256: str | None = None,
     type_empreinte: str = "non_renseigne",
     liste_corrections_textes=(),
+    index_dossiers: IndexDossiers | None = None,
+    themes_senat: ThemesSenat | None = None,
+    themes_manuels: ThemesManuels | None = None,
+    dossiers_cites: dict[str, str] | None = None,
 ) -> tuple[RapportExport, RapportReconciliation, int]:
     """ALG-05 (base) -> ALG-11 : renvoie (rapport d'export, réconciliation, 1 si publication KO).
 
     Le répertoire de sortie n'est remplacé que si l'export est `ok` ; sinon l'ancien reste intact.
     """
+    index_dossiers = index_dossiers or IndexDossiers()
+    themes_senat = themes_senat or ThemesSenat()
+    themes_manuels = themes_manuels or ThemesManuels()
     # ALG-11.1 : état de la réconciliation sur cette base, relue par requêtes
     conn = sqlite3.connect(f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True)
     try:
@@ -438,8 +492,13 @@ def executer_export(
             ecarts_connus=_ecarts_publies(reconciliation, connus),
             corrections=tuple(liste_corrections),
             corrections_textes=tuple(liste_corrections_textes),
+            index_dossiers=index_dossiers,
+            themes_senat=themes_senat,
+            themes_manuels=themes_manuels,
+            dossiers_cites=dossiers_cites or {},
             entrees={"versions_algorithmes": version_algorithmes()}
             | empreintes_corrections(liste_corrections, liste_corrections_textes)
+            | empreintes_themes(index_dossiers, themes_senat, themes_manuels)
             | ({"referentiels_sha256": referentiels_sha256} if referentiels_sha256 else {}),
             manifeste_precedent=precedent,
         )
@@ -467,6 +526,10 @@ def run_export(
     corrections: str | Path = CORRECTIONS_CLASSIFICATION,
     manifeste_precedent: str | Path | None = None,
     corrections_textes: str | Path = CORRECTIONS_TEXTES,
+    dossiers: str | Path | None = None,
+    senat: str | Path | None = None,
+    scrutins: str | Path | None = None,
+    themes_manuels: str | Path = THEMES_MANUELS,
 ) -> int:
     """ALG-05 (base) -> ALG-11 : exporte les fichiers publics vers `out_dir`, ou ne change rien.
 
@@ -480,6 +543,8 @@ def run_export(
         connus = charger_ecarts_connus(ecarts_connus)
         liste_corrections = charger_corrections(corrections)
         liste_textes = charger_corrections_textes(corrections_textes)
+        manuels = charger_themes_manuels(themes_manuels)
+        themes_senat = lire_themes_senat(Path(senat).read_bytes(), liste_textes) if senat else None
         precedent = (
             json.loads(Path(manifeste_precedent).read_text(encoding="utf-8"))
             if manifeste_precedent
@@ -489,14 +554,26 @@ def run_export(
         ErreurEcartsConnus,
         ErreurCorrections,
         ErreurCorrectionsTextes,
+        ErreurSenat,
+        ErreurThemes,
         OSError,
         ValueError,
     ) as exc:
         print(f"entrée illisible : {exc}")
         return 2
+    # usage local : sans les sources officielles, il ne reste que les thèmes manuels et « Autres »
+    index = None
+    if dossiers is not None:
+        entrees, lecture = lire_source(str(dossiers), profil=PROFIL_DOSSIERS)
+        if lecture.statut == "echec":
+            print(f"dossiers illisibles : {lecture.motif_echec}")
+            return 2
+        index = indexer_dossiers(entrees, liste_textes)
+    cites = _dossiers_cites(lire_source(str(scrutins))[0]) if scrutins is not None else None
     rapport, _, echec_publication = executer_export(
         db_path, out_dir, connus, liste_corrections, precedent,
-        liste_corrections_textes=liste_textes,
+        liste_corrections_textes=liste_textes, index_dossiers=index, themes_senat=themes_senat,
+        themes_manuels=manuels, dossiers_cites=cites,
     )  # fmt: skip
     if echec_publication:
         return 1
@@ -518,6 +595,8 @@ class ConfigSync:
     sortie: Path  # répertoire exporté (l'artefact à déployer)
     url_scrutins: str = URL_SCRUTINS
     url_referentiels: str = URL_REFERENTIELS
+    url_dossiers: str = URL_DOSSIERS
+    url_senat: str = URL_SENAT
     url_publiee: str = ""  # racine des données en ligne ; vide = aucune version publiée connue
     tests_ok: bool = False  # tests, lexique, couleurs : exécutés avant, par le workflow (G05)
     forcer: bool = False
@@ -525,6 +604,7 @@ class ConfigSync:
     ecarts_connus: Path = ECARTS_CONNUS
     corrections: Path = CORRECTIONS_CLASSIFICATION
     corrections_textes: Path = CORRECTIONS_TEXTES
+    themes_manuels: Path = THEMES_MANUELS
     autoriser_http_local: bool = False  # tests uniquement
     verificateur: Path = SCRIPT_VERIFICATION
 
@@ -635,6 +715,8 @@ def run_sync(
     params_scrutins: Parametres = PARAMETRES_SCRUTINS,
     params_referentiels: Parametres = PARAMETRES_REFERENTIELS,
     attendre: Callable[[float], None] = time.sleep,
+    params_dossiers: Parametres = PARAMETRES_DOSSIERS,
+    params_senat: Parametres = PARAMETRES_SENAT,
 ) -> int:
     """Enchaîne ALG-13, 01, 07, 05, 09, 11, 14 et 12 ; écrit `decision.json` et l'artefact exporté.
 
@@ -650,7 +732,8 @@ def run_sync(
         connus = charger_ecarts_connus(cfg.ecarts_connus)
         liste_corrections = charger_corrections(cfg.corrections)
         liste_textes = charger_corrections_textes(cfg.corrections_textes)
-    except (ErreurEcartsConnus, ErreurCorrections, ErreurCorrectionsTextes) as exc:
+        manuels = charger_themes_manuels(cfg.themes_manuels)
+    except (ErreurEcartsConnus, ErreurCorrections, ErreurCorrectionsTextes, ErreurThemes) as exc:
         print(f"entrée illisible : {exc}")
         return 2
 
@@ -662,7 +745,8 @@ def run_sync(
     precedent = publie["manifeste.json"]
 
     # ALG-13 : archive des scrutins, puis référentiels de noms (profil propre)
-    hotes = {_hote(cfg.url_scrutins), _hote(cfg.url_referentiels)}
+    urls = (cfg.url_scrutins, cfg.url_referentiels, cfg.url_dossiers, cfg.url_senat)
+    hotes = {_hote(u) for u in urls}
     if cfg.url_publiee:
         hotes.add(_hote(cfg.url_publiee))
     hotes_autorises = sorted(hotes - {""})
@@ -684,9 +768,42 @@ def run_sync(
     if ref.statut == "echec":
         return _conclure_sync(_entrees_en_echec(cfg, precedent, telechargement=ref), cfg)
 
+    # ALG-16 : sources des thèmes, lues avant la décision (l'empreinte porte sur leur contenu utile)
+    sources = []
+    for nom, url, params in (
+        ("dossiers", cfg.url_dossiers, params_dossiers),
+        ("senat", cfg.url_senat, params_senat),
+    ):
+        source = telecharger(
+            transport, StockageFichiers(travail / nom), url, hotes_autorises, None,
+            _horloge().isoformat(), attendre, horloge, params, cfg.autoriser_http_local,
+        )  # fmt: skip
+        print(f"{nom} : {source.statut} {source.cause_echec or ''} {source.sha256}".rstrip())
+        if source.statut == "echec":
+            return _conclure_sync(_entrees_en_echec(cfg, precedent, telechargement=source), cfg)
+        sources.append(source)
+    dos, sen = sources
+    entrees_dos, lecture_dos = lire_source(dos.chemin, profil=PROFIL_DOSSIERS)
+    print(f"dossiers lus : {lecture_dos.acceptees}, refusés : {len(lecture_dos.refusees)}")
+    if lecture_dos.statut == "echec":
+        return _conclure_sync(
+            _entrees_en_echec(cfg, precedent, telechargement=dos, lecture=lecture_dos), cfg
+        )
+    index = indexer_dossiers(entrees_dos, liste_textes)
+    del entrees_dos
+    try:
+        themes_senat = lire_themes_senat(Path(sen.chemin).read_bytes(), liste_textes)
+    except (OSError, ErreurSenat) as exc:
+        print(f"thèmes du Sénat illisibles : {exc}")
+        sen.statut, sen.cause_echec = "echec", "senat_illisible"
+        return _conclure_sync(_entrees_en_echec(cfg, precedent, telechargement=sen), cfg)
+
     # ALG-12.1 : « rien à faire » si TOUTES les entrées sont identiques à celles de la version publiée
     entrees = entrees_composites(
-        tele.sha256, ref.sha256, empreintes_corrections(liste_corrections, liste_textes)
+        tele.sha256,
+        ref.sha256,
+        empreintes_corrections(liste_corrections, liste_textes)
+        | empreintes_themes(index, themes_senat, manuels),
     )
     if not doit_traiter(entrees, precedent, cfg.forcer):
         courant = {
@@ -703,10 +820,11 @@ def run_sync(
     conn = sqlite3.connect(base)
     appliquer_migrations(conn)
     conn.close()
+    cites: dict[str, str] = {}
     try:
         rapport_import, lecture, _, _ = executer_import(
             tele.chemin, str(base), _horloge().isoformat(), journal_dir=travail / "journaux",
-            source_url=tele.url_finale,
+            source_url=tele.url_finale, dossiers_cites=cites,
         )  # fmt: skip
     except ErreurBase as exc:
         print(f"base inutilisable : {exc.motif}")
@@ -740,7 +858,8 @@ def run_sync(
         str(base), str(cfg.sortie), connus, liste_corrections, precedent,
         referentiels_sha256=ref.sha256,
         type_empreinte=rapport_import.type_empreinte or "non_renseigne",
-        liste_corrections_textes=liste_textes,
+        liste_corrections_textes=liste_textes, index_dossiers=index, themes_senat=themes_senat,
+        themes_manuels=manuels, dossiers_cites=cites,
     )  # fmt: skip
     _afficher_reconciliation(reconciliation)
     rapports = {

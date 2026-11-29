@@ -6,6 +6,7 @@ from typing import Any
 from .alg08 import CorrectionTitre
 from .alg13 import MIO
 from .alg15 import CorrectionTexte
+from .alg16 import IndexDossiers, ThemesManuels, ThemesSenat
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,10 @@ class ContexteExport:
     ecarts_connus: list[dict[str, Any]] = field(default_factory=list)  # écarts connus publiés
     corrections: tuple[CorrectionTitre, ...] = ()  # corrections manuelles d'ALG-08
     corrections_textes: tuple[CorrectionTexte, ...] = ()  # corrections manuelles d'ALG-15
+    index_dossiers: IndexDossiers = field(default_factory=IndexDossiers)  # ALG-16
+    themes_senat: ThemesSenat = field(default_factory=ThemesSenat)
+    themes_manuels: ThemesManuels = field(default_factory=ThemesManuels)
+    dossiers_cites: dict[str, str] = field(default_factory=dict)  # scrutin -> dossier
     entrees: dict[str, Any] = field(default_factory=dict)  # versions, référentiels (ALG-12)
     manifeste_precedent: dict[str, Any] | None = None  # manifeste de la version publiée
 

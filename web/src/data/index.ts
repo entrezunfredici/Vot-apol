@@ -9,6 +9,7 @@ import type {
   FichierTexte,
   FichierTextes,
   TexteListe,
+  Theme,
   FragmentScrutins,
   LigneGroupe,
   GroupeListe,
@@ -100,6 +101,14 @@ export async function chargerTextes(): Promise<TexteListe[] | null> {
     if (e instanceof ErreurChargement && (e.status === 404 || e.status === 200)) return null
     throw e
   }
+}
+
+/** Les thèmes et les textes qui les portent ; `null` si les données publiées n'en contiennent pas. */
+export async function chargerThemes(): Promise<{ themes: Theme[]; textes: TexteListe[] } | null> {
+  const textes = await chargerTextes()
+  if (!textes) return null
+  const themes = (await memo<FichierTextes>('textes.json')).liste_themes
+  return themes ? { themes, textes } : null
 }
 
 export const chargerTexte = (id: string) => memo<FichierTexte>(`textes/${id}.json`)

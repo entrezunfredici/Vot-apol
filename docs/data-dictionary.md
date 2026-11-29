@@ -65,10 +65,10 @@ Limites de l'hébergement : moins de 20 000 fichiers au total (alerte à 15 000,
 `bornes` (défaut `[20, 40, 60, 80]`), `libelles_tranches` (bornes numériques seules, sans qualificatif), `selections` : liste de `{id, filtres, nombre_scrutins, groupes}` pour `toutes`, `categorie:<c>` et `annee:<aaaa>`. Chaque groupe : `groupe_id`, `nb_scrutins`, `nb_scrutins_exclus_groupe_non_identifie`, `membres_scrutins`, `personnes_exprimees`, `personnes_avec_vote`, `pour`, `contre`, `abstentions`, `non_votants`, `sans_vote_enregistre`, `exprimes`, `scrutins_par_position_majoritaire {pour, contre, abstention, egalite, aucun_vote_exprime}`, `repartition_part_majoritaire` (un nombre de scrutins par tranche). Les groupes sont triés par libellé, jamais selon un indicateur. Les effectifs de plusieurs scrutins sont des **membres-scrutins** ; `personnes_*` sont des nombres de personnes distinctes.
 
 ### `textes.json`
-`regles_version`, `textes` : liste de `{id, libelle, nombre_scrutins (≥ 1), premiere_date, derniere_date}`, triée par `derniere_date` décroissante puis libellé (jamais selon un indicateur). Le libellé est recopié du titre officiel ; un texte n'est pas forcément une loi adoptée.
+`regles_version`, `liste_themes` : `{id, libelle}` (ordre alphabétique, `autres` en dernier), `textes` : liste de `{id, libelle, nombre_scrutins (≥ 1), premiere_date, derniere_date, themes}`, triée par `derniere_date` décroissante puis libellé (jamais selon un indicateur). Le libellé est recopié du titre officiel ; un texte n'est pas forcément une loi adoptée.
 
 ### `textes/<id>.json`
-`id`, `libelle`, `scrutins` (identifiants, par numéro croissant), `groupes` : mêmes champs que les groupes d'une sélection de `stats.json`, calculés sur les scrutins du texte (mêmes `bornes`).
+`id`, `libelle`, `themes` : liste de `{id, origine, motif}` (ALG-16 ; `origine` : `senat`, `commission`, `assemblee`, `manuel` ou `defaut` ; `motif` seulement pour `manuel`), `scrutins` (identifiants, par numéro croissant), `groupes` : mêmes champs que les groupes d'une sélection de `stats.json`, calculés sur les scrutins du texte (mêmes `bornes`).
 
 ### `qualite.json`
 `schema`, `statut_reconciliation` (`ok` ou `ecarts_connus`), `nombre_scrutins`, `archive_sha256`, `donnees_du`, `ecarts_connus` (liste de `{controle, scrutin_id, detail, attendu, obtenu, motif, valide_le}`), `classification {par_categorie, a_verifier, indetermine}`, `noms_non_resolus {groupes, deputes}`, `modifications` (`null` s'il n'y a pas de version publiée précédente, sinon `{nouveaux, supprimes, nombre_supprimes, modifies_chiffres, nombre_modifies_chiffres, modifies_autres, nombre_modifies_autres}` ; les listes sont limitées à 200 identifiants, les nombres sont exacts).
@@ -77,5 +77,6 @@ Limites de l'hébergement : moins de 20 000 fichiers au total (alerte à 15 000,
 `schema`, `entrees` (archive, versions des algorithmes, version des règles de classification : ce qui peut changer le résultat), `empreinte_entrees` (SHA-256 de `entrees`, sérialisé comme les autres fichiers), `donnees_sha256` (SHA-256 de la liste `chemin<TAB>sha256` de tous les fichiers sauf `manifeste.json` et `meta.json`), `scrutins` : `{<id>: {source_hash, empreinte_chiffres}}`. `empreinte_chiffres` couvre le résultat, les totaux, les compteurs de chaque groupe et la liste complète des votes : son changement signale qu'un chiffre officiel publié a changé.
 
 ## Historique
+- 2026-11-29 : thèmes (ALG-16) : `liste_themes` et `themes`. Ajouts seulement, le schéma reste `v1`.
 - 2026-11-29 : textes (ALG-15) : `texte_id` dans l'index, `textes.json`, `textes/<id>.json`. Ajouts seulement, le schéma reste `v1`.
 - 2026-11-18 : première version, écrite avec le code d'ALG-11.

@@ -163,6 +163,7 @@ L'étape 7b (version 3) complète le pseudo-code ci-dessus, après l'étape 7.
 Cahier technique §3, §8, §10 ; `.agents/CONVENTIONS.md` (« Règles spécifiques export statique et déploiement ») ; `.agents/DECISIONS.md` (2026-10-22 « Site statique », décisions en suspens) ; `docs/methodology.md` (garanties 4 et 6, couleurs, ordre) ; fiches ALG-03, 05, 06, 08, 09, 10 ; mesures du 2026-11-03.
 
 ## Historique
+- 2026-11-29 : étape 7c, thèmes des textes (ALG-16) : `liste_themes` et `themes` ajoutés aux fichiers de textes.
 - v1 (2026-11-03) : première rédaction.
 - v2 (2026-11-18) : questions tranchées par le responsable du projet ; statut « Validé ».
 - v3 (2026-11-29) : étape 7b (textes, ALG-15), validée par le responsable. Sur l'archive de 8 877 scrutins, l'export compte 9 201 fichiers (les « 8 922 au plus » ci-dessus datent de la version 2).
