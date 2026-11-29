@@ -332,3 +332,12 @@
 **Ce qui n'est PAS couvert** : rien n'est déployé ; workflow non exécuté sur GitHub ; ALG-14 ne contrôle pas les thèmes ; pas de thèmes dans le comparateur ni les statistiques.
 
 **Incident** : une commande de contrôle a supprimé la copie locale `web/public/data/v1` (ignorée par Git) ; remplacée par l'export de la synchro ci-dessus.
+
+### 2026-11-29 — Classement manuel dans les thèmes existants (ALG-16 v5)
+
+- Une attribution peut viser un thème du Sénat ou d’une commission ; un thème déclaré en doublon est refusé.
+- Dix premières attributions validées dans `etl/themes_manuels.json`.
+
+**Vérifié** : tests thèmes et synchro (30), `ruff`, front 96 tests, eslint ; export sur les données réelles : « Autres » passe de 47 textes (528 scrutins) à 37 (61), hors 30 scrutins sans texte.
+
+**Ce qui n’est PAS couvert** : suite ETL complète non relancée en local ; non publié.

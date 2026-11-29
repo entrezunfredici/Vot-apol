@@ -1,5 +1,5 @@
 # ALG-16 — Thèmes des textes
-Statut : Validé    Version : 4    Date : 2026-11-29
+Statut : Validé    Version : 5    Date : 2026-11-29
 
 ## But
 Classer chaque texte (ALG-15) par thème, à partir de sources officielles consultées en cascade, pour filtrer les scrutins.
@@ -41,7 +41,7 @@ Licence des données du Sénat : compatible Licence Ouverte, mention de la sourc
 }
 ```
 
-Les attributions ne visent que des thèmes déclarés dans ce fichier ; elles ajoutent et ne retirent rien. Les identifiants commencent par `m-`.
+Une attribution vise un thème **existant** (liste du Sénat ou des commissions, par son identifiant, ex. `energie`) ou un thème **déclaré** dans ce fichier (identifiant commençant par `m-`). Elle ajoute et ne retire rien : un thème déjà officiel pour ce texte reste officiel. Un thème déclaré qui reprend le libellé d'un thème existant est refusé (doublon dans le filtre).
 
 ## Entrées / Sorties
 - Entrées : textes d'ALG-15 ; `objet.dossierLegislatif.dossierRef` des scrutins ; archive des dossiers ; CSV du Sénat ; thèmes manuels.
@@ -79,12 +79,13 @@ Les attributions ne visent que des thèmes déclarés dans ce fichier ; elles aj
 | Texte avec plusieurs thèmes | Présent sous chacun ; les totaux par thème ne s'additionnent pas |
 | Dossier refusé à la lecture | Compté et journalisé, les autres sont traités |
 | Source indisponible, archive illisible, CSV sans les colonnes attendues ou sans aucun thème | Synchronisation bloquée, la version publiée reste en ligne |
-| Fichier manuel mal formé, thème non déclaré | Arrêt avec code 2 |
+| Fichier manuel mal formé, thème inconnu, thème déclaré en doublon d'un existant | Arrêt avec code 2 |
 | Attribution à un texte absent | Signalée, sans erreur |
 
 ## Validation
 2026-11-29 : cascade Sénat → commission → champ thème de l'Assemblée → « Autres » décidée par le responsable. Les thèmes manuels, demandés le même jour, s'ajoutent avant « Autres ».
 
 ## Historique
+- v5 (2026-11-29) : classement manuel possible dans un thème existant, validé par le responsable avec dix premières attributions.
 - v1 à v3 (2026-11-29) : commissions, puis thèmes manuels et champ de l'administration.
 - v4 (2026-11-29) : cascade à trois étages avec les thèmes du Sénat en premier.

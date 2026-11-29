@@ -60,6 +60,28 @@ def test_ALG_16_manuel_remplace_autres_avec_son_motif():
     assert [(t.id, t.origine, t.motif) for t in themes] == [("m-essai", "manuel", "motif publié")]
 
 
+def test_ALG_16_manuel_dans_un_theme_existant(tmp_path):
+    chemin = tmp_path / "t.json"
+    attribution = {"texte_id": "t1", "themes": ["energie", "defense"], "motif": "m", "valide_le": "x", "valide_par": "x"}
+    chemin.write_text(json.dumps({"themes": [], "attributions": [attribution]}), encoding="utf-8")
+    manuels = charger_themes_manuels(chemin)
+    senat = ThemesSenat(par_titre={CLE: ["Défense"]})
+    themes, _ = themes_du_texte(CLE, "t1", (), _index(), senat, manuels)
+    # le thème déjà officiel reste attribué au Sénat
+    assert [(t.id, t.libelle, t.origine) for t in themes] == [
+        ("defense", "Défense", "senat"),
+        ("energie", "Énergie", "manuel"),
+    ]
+
+
+def test_ALG_16_theme_declare_en_doublon_refuse(tmp_path):
+    chemin = tmp_path / "t.json"
+    doublon = {"themes": [{"id": "m-energie", "libelle": "Énergie"}], "attributions": []}
+    chemin.write_text(json.dumps(doublon), encoding="utf-8")
+    with pytest.raises(ErreurThemes, match="déjà existant"):
+        charger_themes_manuels(chemin)
+
+
 def test_ALG_16_liste_alphabetique_autres_en_dernier():
     liste = liste_themes({"societe": "Société", "economie": "Économie", "autres": "Autres"}, VIDE)
     assert [t["id"] for t in liste] == ["economie", "societe", "autres"]
@@ -120,5 +142,5 @@ def test_ALG_16_fichier_manuel_du_depot_valide(tmp_path):
     chemin = tmp_path / "t.json"
     attribution = {"texte_id": "t1", "themes": ["m-absent"], "motif": "x", "valide_le": "x", "valide_par": "x"}
     chemin.write_text(json.dumps({"themes": [], "attributions": [attribution]}), encoding="utf-8")
-    with pytest.raises(ErreurThemes, match="non déclarés"):
+    with pytest.raises(ErreurThemes, match="inconnus"):
         charger_themes_manuels(chemin)

@@ -1,6 +1,6 @@
 """ALG-16 : Thèmes des textes (Sénat, puis commission, puis champ de l'Assemblée, puis « Autres »).
 
-Spécification : docs/algorithmes/ALG-16-theme-texte.md (statut « Validé », version 4).
+Spécification : docs/algorithmes/ALG-16-theme-texte.md (statut « Validé », version 5).
 Fonctions pures, hors lecture du fichier des thèmes manuels. Aucun classement par mots-clés ni par
 ressemblance. Chaque bloc de code est précédé de « # ALG-16.k : <résumé> ».
 """
@@ -64,6 +64,11 @@ def identifiant_theme(libelle: str) -> str:
     return "-".join(re.findall(r"[a-z0-9]+", brut))
 
 
+def _officiels() -> dict[str, str]:
+    """Thèmes des listes fermées (Sénat, commissions) : identifiant -> libellé."""
+    return {identifiant_theme(lib): lib for lib in (*THEMES_SENAT, *COMMISSIONS.values())}
+
+
 def charger_themes_manuels(chemin: Path | str) -> ThemesManuels:
     """Lit le fichier ; refuse un thème non déclaré, un doublon ou un champ manquant."""
     try:
@@ -86,6 +91,8 @@ def charger_themes_manuels(chemin: Path | str) -> ThemesManuels:
             raise ErreurThemes(f"thème mal formé : {t!r}")
         if not _ID_MANUEL.fullmatch(t["id"]) or t["id"] in themes:
             raise ErreurThemes(f"identifiant de thème invalide ou en double : {t['id']}")
+        if identifiant_theme(t["libelle"]) in _officiels():
+            raise ErreurThemes(f"thème déjà existant : {t['libelle']}")
         themes[t["id"]] = t["libelle"]
     attributions: dict[str, list[tuple[str, str]]] = {}
     champs = {"texte_id", "themes", "motif", "valide_le", "valide_par"}
@@ -100,9 +107,9 @@ def charger_themes_manuels(chemin: Path | str) -> ThemesManuels:
             raise ErreurThemes(f"attribution mal formée : {a!r}")
         if a["texte_id"] in attributions:
             raise ErreurThemes(f"texte attribué deux fois : {a['texte_id']}")
-        inconnus = [i for i in a["themes"] if i not in themes]
+        inconnus = [i for i in a["themes"] if i not in themes and i not in _officiels()]
         if inconnus:
-            raise ErreurThemes(f"thèmes non déclarés : {inconnus}")
+            raise ErreurThemes(f"thèmes inconnus : {inconnus}")
         attributions[a["texte_id"]] = [(i, a["motif"]) for i in sorted(set(a["themes"]))]
     return ThemesManuels(themes, attributions)
 
@@ -252,9 +259,10 @@ def themes_du_texte(
     themes = {
         identifiant_theme(lib): ThemeTexte(identifiant_theme(lib), lib, origine) for lib in libelles
     }
-    # ALG-16.7 : ajouts manuels
+    # ALG-16.7 : ajouts manuels ; un thème déjà officiel pour ce texte reste officiel
     for tid, motif in manuels.attributions.get(texte_id, []):
-        themes[tid] = ThemeTexte(tid, manuels.themes[tid], "manuel", motif)
+        libelle = manuels.themes.get(tid) or _officiels()[tid]
+        themes.setdefault(tid, ThemeTexte(tid, libelle, "manuel", motif))
 
     # ALG-16.8 : aucun thème : « Autres » ; ALG-16.9 : tri par identifiant
     if not themes:

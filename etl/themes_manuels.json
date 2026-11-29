@@ -1,4 +1,102 @@
 {
   "themes": [],
-  "attributions": []
+  "attributions": [
+    {
+      "texte_id": "t23d6fbb94eec",
+      "themes": [
+        "energie",
+        "environnement"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t22414873a866",
+      "themes": [
+        "questions-sociales-et-sante"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t9e3a214564fe",
+      "themes": [
+        "famille",
+        "justice"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "tf1e4975ef531",
+      "themes": [
+        "union-europeenne"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t7036bdc38b92",
+      "themes": [
+        "culture",
+        "entreprises"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t75ffae065903",
+      "themes": [
+        "police-et-securite",
+        "questions-sociales-et-sante"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t0527e9c0489c",
+      "themes": [
+        "agriculture-et-peche"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "tebdaa2f187d5",
+      "themes": [
+        "collectivites-territoriales",
+        "pouvoirs-publics-et-constitution"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t2667bbeaae4c",
+      "themes": [
+        "collectivites-territoriales",
+        "environnement"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    },
+    {
+      "texte_id": "t528047d7a7d1",
+      "themes": [
+        "union-europeenne",
+        "affaires-etrangeres-et-cooperation"
+      ],
+      "motif": "classement d'après le titre ; aucun thème officiel",
+      "valide_le": "2026-11-29",
+      "valide_par": "responsable du projet"
+    }
+  ]
 }

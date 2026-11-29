@@ -495,7 +495,7 @@ export const L = {
         titre: 'Thèmes',
         paragraphes: [
           'Le thème est celui du texte nommé dans le titre du scrutin. Il vient, dans cet ordre : des thèmes attribués par le Sénat à son dossier ; à défaut, de la commission permanente de l’Assemblée saisie au fond ; à défaut, du thème renseigné par l’Assemblée nationale.',
-          'Le site peut ajouter ses propres thèmes : ils sont signalés comme tels, avec leur motif. Un texte sans aucun thème, et un scrutin qui ne nomme aucun texte, sont rangés dans « Autres ».',
+          'Le site peut aussi classer lui-même un texte, dans un thème existant ou dans un thème propre : ce classement est signalé comme tel sur la page du texte, avec son motif. Un texte sans aucun thème, et un scrutin qui ne nomme aucun texte, sont rangés dans « Autres ».',
           'Un texte peut avoir plusieurs thèmes : les nombres de scrutins par thème ne s’additionnent pas. Aucun classement par mots-clés n’est appliqué.',
         ],
       },
