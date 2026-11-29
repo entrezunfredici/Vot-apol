@@ -164,7 +164,7 @@ const idPanneau = `groupe-${props.groupe.rang}`
               class="ml-1.5 text-xs text-ink-3"
             >({{ L.scrutin.deputeNonResolu }})</span>
           </span>
-          <span class="flex flex-wrap items-center justify-end gap-2">
+          <span class="ml-auto flex flex-wrap items-center justify-end gap-2">
             <span
               v-if="d.cause"
               class="tag"

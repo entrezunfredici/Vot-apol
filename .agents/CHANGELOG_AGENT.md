@@ -311,3 +311,13 @@
 **Vérifié** : 319 pages en 60 s sur les données locales (10 892 fichiers) ; front 95 tests, eslint, build ; codes HTTP et contenu avec `wrangler dev` ; reprise par l'application, rendu sans JavaScript et axe-core dans Chrome.
 
 **Ce qui n'est PAS couvert** : le pré-rendu n'a pas tourné sur GitHub Actions ; pas de `llms.txt`, d'image de partage ni de données structurées.
+
+### 2026-11-29 — Pastille de vote sur mobile, dette technique
+
+- `GroupeRow.vue` : quand « Vote par délégation » passe à la ligne, la pastille reste alignée à droite.
+- `npm audit fix` (`package-lock.json` seul) : 9 alertes modérées à 0.
+- ALG-01 : `MAX_RATIO` confirmé sur le vrai ZIP (9 895 entrées, ratio maximal 8,4).
+
+**Vérifié** : eslint, front 95 tests, build ; rendu émulé à 360 px et alignement mesuré à 360 et 320 px.
+
+**Ce qui n’est PAS couvert** : pas revu sur un vrai téléphone ; ALG-14 version 3 (textes) en brouillon, à valider avant le code ; alertes SonarCloud non marquées.

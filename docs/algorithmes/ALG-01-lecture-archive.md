@@ -28,7 +28,7 @@ Exclus : le téléchargement (statut HTTP, taille, fraîcheur, URL : fiche à cr
 | `MAX_OCTETS_ENTREE` | 5 Mio (5 242 880) | 85 × le plus gros fichier observé (61 251) : tolère de gros scrutins, bloque une bombe de décompression |
 | `MAX_OCTETS_TOTAL` | 1 Gio | 5,8 × le total observé (172 Mio) : marge pour la législature, borne la mémoire et le temps |
 | `MAX_TROUS_DETAILLES` | 1 000 | borne la taille du rapport : le compte exact est dans `nb_trous`, jamais d'énumération de l'intervalle (deux scrutins n° 1 et 10⁹ ne doivent pas construire 10⁹ entiers) |
-| `MAX_RATIO` | 100 | rapport taille décompressée / taille compressée d'une entrée ; le JSON texte compresse typiquement entre 5 et 20, 100 est un seuil clairement anormal. À mesurer sur le vrai ZIP avant de figer |
+| `MAX_RATIO` | 100 | rapport taille décompressée / taille compressée d'une entrée ; le JSON texte compresse typiquement entre 5 et 20, 100 est un seuil clairement anormal. Mesuré le 2026-11-29 sur le vrai ZIP (9 895 entrées) : ratio maximal 8,4 |
 | `PROFONDEUR_JSON` | limite d'interpréteur par défaut | la profondeur observée est faible ; un dépassement est un refus d'entrée |
 
 ## Définitions
@@ -192,7 +192,7 @@ Le profil est choisi par l'appelant, jamais déduit de l'archive. **Implémenté
 
 ## Décisions prises à la validation (2026-11-11)
 Les questions ouvertes du brouillon sont tranchées selon les recommandations de la fiche :
-1. **Limites** : valeurs du tableau « Paramètres » retenues. `MAX_RATIO` = 100 reste à confirmer en mesurant le vrai ZIP dès qu'il est disponible (seul le dossier extrait existe pour l'instant).
+1. **Limites** : valeurs du tableau « Paramètres » retenues. `MAX_RATIO` = 100 est confirmé par la mesure du 2026-11-29 sur le vrai ZIP (ratio maximal 8,4 ; référentiel AMO30 : 26,2).
 2. **Entrée refusée** : statut `partiel`, publication bloquée (ALG-12).
 3. **Trou de numérotation** : simple avertissement ; réexamen quand on aura des données de suppression.
 4. **BOM** : refusé (`encodage`).
