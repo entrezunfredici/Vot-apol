@@ -292,3 +292,13 @@
 **Vérifié** : front 89 tests, eslint, build ; script sitemap et reprise 11 tests, `ruff` ; codes HTTP et en-têtes avec `wrangler dev` 4.169.0 ; axe-core 4.10.3 sans violation sur les pages contrôlées (clair, sombre, 320 px).
 
 **Ce qui n'est PAS couvert** : aucun audit RGAA ni essai au lecteur d'écran ; rien n'est déployé ; l'indexation réelle reste à suivre dans les outils des moteurs.
+
+### 2026-11-29 — Référencement (suite)
+
+- Icône du site (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png` dans `web/public/`).
+- Titres d’onglet coupés à 70 caractères entre deux mots ; le titre affiché sur la page reste entier.
+- Pagination en vrais liens (`PaginationListe.vue`), numéro de page dans l’adresse y compris sur les pages Textes ; adresse canonique et titre propres à chaque page de `/scrutins`.
+
+**Vérifié** : front 91 tests, eslint, vue-tsc, build ; liens, canonical et axe-core dans Chrome.
+
+**Ce qui n’est PAS couvert** : rien n’est déployé ; pré-rendu, image de partage et données structurées non faits.

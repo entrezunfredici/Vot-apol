@@ -31,6 +31,7 @@ export const L = {
     methodologie: 'Comment Voteapol calcule les chiffres affichés à partir des données de l’Assemblée nationale.',
     qualite: 'Contrôles réalisés avant publication et écarts connus dans la source officielle.',
     accessibilite: 'État de l’accessibilité de Voteapol : ce qui est en place, ce qui n’est pas vérifié, comment signaler un problème.',
+    titrePage: (titre: string, n: number) => `${titre}, page ${n}`,
     titreScrutin: (n: number, titre: string) => `Scrutin n° ${n} : ${titre}`,
     scrutin: (n: number, date: string, resultat: string) =>
       `Scrutin public n° ${n} du ${date} à l’Assemblée nationale (${resultat.toLowerCase()}) : chiffres officiels et vote de chaque groupe politique.`,

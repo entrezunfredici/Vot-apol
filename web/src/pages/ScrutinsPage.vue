@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
+import PaginationListe from '../components/PaginationListe.vue'
 import ChoixTexte from '../components/ChoixTexte.vue'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
@@ -28,7 +29,6 @@ import {
   creerRecherche,
   filtrerParGroupe,
   filtrerParTexte,
-  numerosDePage,
   paginer,
   trier,
   type Filtres,
@@ -445,51 +445,11 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </div>
           <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
             <p class="text-[13px] text-ink-2">{{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}</p>
-            <nav
+            <PaginationListe
               v-if="page.pages > 1"
-              :aria-label="L.scrutins.pagination"
-              class="flex items-center gap-1.5"
-            >
-              <button
-                type="button"
-                class="btn px-2.5"
-                :disabled="page.page <= 1"
-                :aria-label="L.scrutins.precedent"
-                @click="maj({ page: String(page.page - 1) }, true)"
-              >
-                ‹
-              </button>
-              <template
-                v-for="(n, i) in numerosDePage(page.page, page.pages)"
-                :key="i"
-              >
-                <span
-                  v-if="n === null"
-                  class="px-1 text-ink-3"
-                  aria-hidden="true"
-                >…</span>
-                <button
-                  v-else
-                  type="button"
-                  class="btn min-w-9 justify-center px-2.5"
-                  :class="n === page.page ? 'btn-primary' : ''"
-                  :aria-current="n === page.page ? 'page' : undefined"
-                  :aria-label="L.scrutins.page(n)"
-                  @click="maj({ page: String(n) }, true)"
-                >
-                  {{ n }}
-                </button>
-              </template>
-              <button
-                type="button"
-                class="btn px-2.5"
-                :disabled="page.page >= page.pages"
-                :aria-label="L.scrutins.suivant"
-                @click="maj({ page: String(page.page + 1) }, true)"
-              >
-                ›
-              </button>
-            </nav>
+              :page="page.page"
+              :pages="page.pages"
+            />
             <p
               v-else
               class="text-[13px] text-ink-3"

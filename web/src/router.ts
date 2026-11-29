@@ -1,7 +1,7 @@
 import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { L } from './lexique'
-import { definirPage } from './seo'
+import { definirPage, pageDeListe } from './seo'
 
 // Les pages sont chargées à la demande : le premier chargement reste léger sur mobile.
 export const router = createRouter({
@@ -26,15 +26,20 @@ export const router = createRouter({
 
 router.afterEach((to, from) => {
   const premiere = from.matched.length === 0
-  // Un changement de paramètres (filtres, pagination, ancre) ne change pas de page.
-  if (!premiere && to.path === from.path) return
+  const memePage = !premiere && to.path === from.path
+  // La liste des scrutins a une adresse de référence par page ; ailleurs, les paramètres (filtres,
+  // pagination, ancre) ne changent pas de page.
+  const liste = to.path === '/scrutins'
+  if (memePage && !liste) return
+  const page = liste ? pageDeListe(to.fullPath) : 1
+  const titre = String(to.meta.titre ?? '')
   // Les pages de détail précisent ensuite titre et description d'après les données chargées.
   definirPage({
-    titre: String(to.meta.titre ?? ''),
+    titre: page > 1 ? L.seo.titrePage(titre, page) : titre,
     description: String(to.meta.description ?? ''),
-    chemin: to.path,
+    chemin: liste ? to.fullPath : to.path,
     indexable: to.meta.indexable !== false,
   })
   // Navigation sans rechargement : le focus revient au contenu, comme après un chargement de page.
-  if (!premiere) void nextTick(() => document.getElementById('contenu')?.focus({ preventScroll: true }))
+  if (!premiere && !memePage) void nextTick(() => document.getElementById('contenu')?.focus({ preventScroll: true }))
 })

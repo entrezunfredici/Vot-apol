@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import PaginationListe from '../components/PaginationListe.vue'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
 import ScrutinRow from '../components/ScrutinRow.vue'
@@ -35,7 +36,7 @@ const id = computed(() => String(route.params.id))
 
 const etat = ref<'chargement' | 'erreur' | 'introuvable' | 'pret'>('chargement')
 const texte = shallowRef<{ entree: TexteListe; detail: FichierTexte; lignes: LigneIndex[] } | null>(null)
-const numero = ref(1)
+const numero = computed(() => Number(route.query.page) || 1)
 
 // Les noms ne bloquent jamais la page : sans eux, l'identifiant s'affiche.
 const groupes = shallowRef<Map<string, GroupeListe> | null>(null)
@@ -44,7 +45,6 @@ void chargerGroupes().then((g) => (groupes.value = g), () => undefined)
 async function charger(): Promise<void> {
   const demande = id.value
   etat.value = 'chargement'
-  numero.value = 1
   try {
     const entree = (await chargerTextes())?.find((t) => t.id === demande)
     if (!entree) {
@@ -188,33 +188,18 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
             :scrutin="s"
           />
         </div>
-        <nav
+        <div
           v-if="page.pages > 1"
-          :aria-label="L.scrutins.pagination"
-          class="mt-4 flex items-center gap-3"
+          class="mt-4 flex flex-wrap items-center justify-between gap-2.5"
         >
-          <button
-            type="button"
-            class="btn px-2.5"
-            :disabled="page.page <= 1"
-            :aria-label="L.scrutins.precedent"
-            @click="numero = page.page - 1"
-          >
-            ‹
-          </button>
-          <span class="text-[13px] text-ink-2">
+          <p class="text-[13px] text-ink-2">
             {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
-          </span>
-          <button
-            type="button"
-            class="btn px-2.5"
-            :disabled="page.page >= page.pages"
-            :aria-label="L.scrutins.suivant"
-            @click="numero = page.page + 1"
-          >
-            ›
-          </button>
-        </nav>
+          </p>
+          <PaginationListe
+            :page="page.page"
+            :pages="page.pages"
+          />
+        </div>
       </section>
     </template>
   </div>

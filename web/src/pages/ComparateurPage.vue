@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
+import PaginationListe from '../components/PaginationListe.vue'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
 import ModeTextes from '../components/ModeTextes.vue'
@@ -19,7 +20,7 @@ import {
 } from '../data'
 import { dateCourte, nombre, titreAffiche } from '../format'
 import { L, libelleRaisonAbsence } from '../lexique'
-import { comparer, compter, grouperParTexte, numerosDePage, paginer, type TypeComparaison } from '../search'
+import { comparer, compter, grouperParTexte, paginer, type TypeComparaison } from '../search'
 
 const TAILLE_PAGE = 25
 const MAX_GROUPES = 3
@@ -298,33 +299,18 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
                 </tbody>
               </table>
             </div>
-            <nav
+            <div
               v-if="pageTextes.pages > 1"
-              :aria-label="L.scrutins.pagination"
-              class="mt-4 flex items-center gap-3"
+              class="mt-4 flex flex-wrap items-center justify-between gap-2.5"
             >
-              <button
-                type="button"
-                class="btn px-2.5"
-                :disabled="pageTextes.page <= 1"
-                :aria-label="L.scrutins.precedent"
-                @click="maj({ page: String(pageTextes.page - 1) }, true)"
-              >
-                ‹
-              </button>
-              <span class="text-[13px] text-ink-2">
+              <p class="text-[13px] text-ink-2">
                 {{ L.scrutins.affichage(nombre(pageTextes.de), nombre(pageTextes.a), nombre(pageTextes.total)) }}
-              </span>
-              <button
-                type="button"
-                class="btn px-2.5"
-                :disabled="pageTextes.page >= pageTextes.pages"
-                :aria-label="L.scrutins.suivant"
-                @click="maj({ page: String(pageTextes.page + 1) }, true)"
-              >
-                ›
-              </button>
-            </nav>
+              </p>
+              <PaginationListe
+                :page="pageTextes.page"
+                :pages="pageTextes.pages"
+              />
+            </div>
           </template>
         </section>
 
@@ -427,51 +413,11 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
             <p class="text-[13px] text-ink-2">
               {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
             </p>
-            <nav
+            <PaginationListe
               v-if="page.pages > 1"
-              :aria-label="L.scrutins.pagination"
-              class="flex items-center gap-1.5"
-            >
-              <button
-                type="button"
-                class="btn px-2.5"
-                :disabled="page.page <= 1"
-                :aria-label="L.scrutins.precedent"
-                @click="maj({ page: String(page.page - 1) }, true)"
-              >
-                ‹
-              </button>
-              <template
-                v-for="(n, i) in numerosDePage(page.page, page.pages)"
-                :key="i"
-              >
-                <span
-                  v-if="n === null"
-                  class="px-1 text-ink-3"
-                  aria-hidden="true"
-                >…</span>
-                <button
-                  v-else
-                  type="button"
-                  class="btn min-w-9 justify-center px-2.5"
-                  :class="n === page.page ? 'btn-primary' : ''"
-                  :aria-current="n === page.page ? 'page' : undefined"
-                  :aria-label="L.scrutins.page(n)"
-                  @click="maj({ page: String(n) }, true)"
-                >
-                  {{ n }}
-                </button>
-              </template>
-              <button
-                type="button"
-                class="btn px-2.5"
-                :disabled="page.page >= page.pages"
-                :aria-label="L.scrutins.suivant"
-                @click="maj({ page: String(page.page + 1) }, true)"
-              >
-                ›
-              </button>
-            </nav>
+              :page="page.page"
+              :pages="page.pages"
+            />
             <p
               v-else
               class="text-[13px] text-ink-3"

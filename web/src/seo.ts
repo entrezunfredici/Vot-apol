@@ -6,20 +6,38 @@ export interface Page {
   /** Titre sans le nom du site. */
   titre: string
   description: string
-  /** Chemin de référence, sans paramètres (`/scrutins/VTANR5L17V1`). */
+  /** Chemin de référence (`/scrutins/VTANR5L17V1`, `/scrutins?page=2`). */
   chemin: string
   /** `false` pour une adresse qui ne correspond à rien : elle ne doit pas être indexée. */
   indexable?: boolean
 }
 
-/** Adresse absolue de référence : sans paramètres, sans ancre, sans barre finale. */
+// Au-delà, les moteurs de recherche coupent le titre ; le titre affiché sur la page reste entier.
+export const LONGUEUR_TITRE = 70
+
+/** Coupe entre deux mots et ajoute « … » ; un texte assez court est rendu tel quel. */
+export function raccourcir(texte: string, max = LONGUEUR_TITRE): string {
+  if (texte.length <= max) return texte
+  const debut = texte.slice(0, max)
+  const espace = texte[max] === ' ' ? max : debut.lastIndexOf(' ')
+  return `${debut.slice(0, espace > 0 ? espace : max).replace(/[\s,;:.]+$/, '')}…`
+}
+
+/** Numéro de page d'une adresse dont c'est le seul paramètre (2 ou plus), sinon 1. */
+export function pageDeListe(chemin: string): number {
+  const m = /^[^?#]*\?page=([1-9]\d*)(?:#.*)?$/.exec(chemin)
+  return m ? Number(m[1]) : 1
+}
+
+/** Adresse absolue de référence : sans ancre, sans barre finale, sans paramètres sauf la page seule. */
 export function urlCanonique(chemin: string): string {
   const net = chemin.split(/[?#]/)[0].replace(/\/+$/, '')
-  return `${URL_SITE}${net || '/'}`
+  const page = pageDeListe(chemin)
+  return `${URL_SITE}${net || '/'}${page > 1 ? `?page=${page}` : ''}`
 }
 
 export function titreComplet(titre: string): string {
-  return titre ? `${titre} — ${L.marque}` : L.marque
+  return titre ? `${raccourcir(titre)} — ${L.marque}` : L.marque
 }
 
 function balise(selecteur: string, nom: 'meta' | 'link', attributs: Record<string, string> | null): void {

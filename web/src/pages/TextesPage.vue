@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import PaginationListe from '../components/PaginationListe.vue'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
 import SkeletonRows from '../components/SkeletonRows.vue'
@@ -14,8 +15,13 @@ const TAILLE_PAGE = 25
 
 const textes = useAsync(chargerTextes)
 const saisie = ref('')
-const numero = ref(1)
-watch(saisie, () => (numero.value = 1))
+const route = useRoute()
+const router = useRouter()
+const numero = computed(() => Number(route.query.page) || 1)
+// Une nouvelle recherche repart de la première page.
+watch(saisie, () => {
+  if (route.query.page) void router.replace({ query: { ...route.query, page: undefined } })
+})
 
 const retenus = computed(() => chercherTextes(textes.donnees.value ?? [], saisie.value))
 const page = computed(() => paginer(retenus.value, numero.value, TAILLE_PAGE))
@@ -87,33 +93,18 @@ const page = computed(() => paginer(retenus.value, numero.value, TAILLE_PAGE))
         </li>
       </ul>
 
-      <nav
+      <div
         v-if="page.pages > 1"
-        :aria-label="L.scrutins.pagination"
-        class="mt-4 flex items-center gap-3"
+        class="mt-4 flex flex-wrap items-center justify-between gap-2.5"
       >
-        <button
-          type="button"
-          class="btn px-2.5"
-          :disabled="page.page <= 1"
-          :aria-label="L.scrutins.precedent"
-          @click="numero = page.page - 1"
-        >
-          ‹
-        </button>
-        <span class="text-[13px] text-ink-2">
+        <p class="text-[13px] text-ink-2">
           {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
-        </span>
-        <button
-          type="button"
-          class="btn px-2.5"
-          :disabled="page.page >= page.pages"
-          :aria-label="L.scrutins.suivant"
-          @click="numero = page.page + 1"
-        >
-          ›
-        </button>
-      </nav>
+        </p>
+        <PaginationListe
+          :page="page.page"
+          :pages="page.pages"
+        />
+      </div>
     </template>
   </div>
 </template>
