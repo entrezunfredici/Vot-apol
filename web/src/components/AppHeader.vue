@@ -14,6 +14,7 @@ const liens = [
   { to: '/', label: L.nav.accueil },
   { to: '/scrutins', label: L.nav.scrutins },
   { to: '/groupes', label: L.nav.groupes },
+  { to: '/textes', label: L.textes.nav },
   { to: '/comparateur', label: L.nav.comparateur },
   { to: '/statistiques', label: L.nav.statistiques },
   { to: '/methodologie', label: L.nav.methodologie },

@@ -273,3 +273,13 @@
 **Vérifié** : ETL 523 tests (1 ignoré) et `ruff` ; front 76 tests, `eslint`, build ; build aussi après `npm ci --ignore-scripts` ; rendu des filtres et clavier dans Chrome ; syntaxe YAML.
 
 **Ce qui n'est PAS couvert** : workflows modifiés non exécutés sur GitHub ; alertes non marquées dans SonarCloud ; 9 alertes `npm audit` modérées sur les outils de développement.
+
+### 2026-11-29 — Textes de loi (ALG-15) : export et front
+
+- ETL : `texte_id` dans l'index, `textes.json`, `textes/<id>.json` ; corrections manuelles dans `etl/corrections_textes.json` ; le contenu des deux tables de corrections entre dans les entrées d'ALG-12.1. Fiches ALG-15 (nouvelle), ALG-11 v3, ALG-12 v3.
+- Front : filtre « Texte » (Scrutins), pages `/textes` et `/textes/:id`, mode « Par texte » (Comparateur, Statistiques). Sans les fichiers de textes, ces fonctions sont masquées.
+- Reprise des données publiées : `textes.json` facultatif (publications antérieures).
+
+**Vérifié** : synchro locale sur les données officielles (10 175 scrutins, 297 textes, 10 145 rattachés, ALG-14 ok) ; front 80 tests, eslint, vue-tsc, build ; écrans dans Chrome (bureau, mobile, sombre, anciennes données).
+
+**Ce qui n'est PAS couvert** : ALG-14 ne contrôle pas les textes ; les paires de libellés proches signalées attendent une décision ; thèmes non commencés ; saisie dans le champ « Texte » non essayée à la main ; pas de tests de composants.

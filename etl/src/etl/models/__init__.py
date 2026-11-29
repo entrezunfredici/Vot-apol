@@ -64,6 +64,10 @@ from .alg13 import (
     Temporaire,
     Transport,
 )
+from .alg15 import (
+    CorrectionTexte,
+    Rattachement,
+)
 from .commun import (
     POSITIONS_VOTE,
     Comptages,
@@ -94,6 +98,7 @@ __all__ = [
     "Comptages",
     "ContexteExport",
     "CorrectionGroupe",
+    "CorrectionTexte",
     "CorrectionTitre",
     "DecisionPublication",
     "Depot",
@@ -126,6 +131,7 @@ __all__ = [
     "RapportReconciliation",
     "RapportResolution",
     "RapportTelechargement",
+    "Rattachement",
     "ReferentielsExport",
     "Reponse",
     "ResolutionNoms",

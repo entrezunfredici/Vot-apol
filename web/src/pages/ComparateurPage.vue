@@ -3,20 +3,23 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
+import ModeTextes from '../components/ModeTextes.vue'
 import SkeletonRows from '../components/SkeletonRows.vue'
 import VoteBadge from '../components/VoteBadge.vue'
 import {
   chargerGroupe,
   chargerGroupes,
   chargerIndexComplet,
+  chargerTextes,
   type GroupeListe,
   type LigneGroupe,
   type LigneIndex,
   etiquetteGroupe,
+  type TexteListe,
 } from '../data'
 import { dateCourte, nombre, titreAffiche } from '../format'
 import { L, libelleRaisonAbsence } from '../lexique'
-import { comparer, compter, numerosDePage, paginer, type TypeComparaison } from '../search'
+import { comparer, compter, grouperParTexte, numerosDePage, paginer, type TypeComparaison } from '../search'
 
 const TAILLE_PAGE = 25
 const MAX_GROUPES = 3
@@ -102,6 +105,15 @@ const retenues = computed(() =>
   comparees.value.filter((c) => !typeFiltre.value || c.type === typeFiltre.value).sort((a, b) => b.numero - a.numero),
 )
 const page = computed(() => paginer(retenues.value, pageDemandee.value, TAILLE_PAGE))
+
+// Deux présentations au choix : scrutin par scrutin, ou un décompte par texte.
+const textes = shallowRef<TexteListe[] | null>(null)
+void chargerTextes().then((t) => (textes.value = t), () => undefined)
+const parTexte = computed(() => texte('mode') === 'textes' && textes.value !== null)
+const groupesParTexte = computed(() =>
+  titres.value && textes.value ? grouperParTexte(comparees.value, titres.value, textes.value) : null,
+)
+const pageTextes = computed(() => paginer(groupesParTexte.value ?? [], pageDemandee.value, TAILLE_PAGE))
 
 const LIBELLES_TYPE: Record<TypeComparaison, string> = {
   meme: L.comparateur.memePosition,
@@ -203,7 +215,117 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
           </ul>
         </section>
 
-        <section aria-labelledby="liste">
+        <ModeTextes
+          v-if="textes"
+          :par-texte="parTexte"
+          @changer="maj({ mode: $event ? 'textes' : '', type: '' })"
+        />
+
+        <section
+          v-if="parTexte"
+          aria-labelledby="par-texte"
+        >
+          <h2
+            id="par-texte"
+            class="mb-1 text-lg font-bold"
+          >
+            {{ L.textes.modeTexte }}
+          </h2>
+          <p class="mb-3 text-[13px] text-ink-3">{{ L.textes.note }} {{ L.textes.ordre }}</p>
+          <SkeletonRows
+            v-if="!groupesParTexte"
+            :lignes="4"
+          />
+          <template v-else>
+            <div class="card overflow-x-auto">
+              <table class="w-full min-w-[720px] text-left text-sm">
+                <thead class="border-b border-line text-xs font-semibold text-ink-3">
+                  <tr>
+                    <th
+                      class="px-4 py-3"
+                      scope="col"
+                    >
+                      {{ L.textes.colTexte }}
+                    </th>
+                    <th
+                      class="px-3 py-3 text-right"
+                      scope="col"
+                    >
+                      {{ L.textes.colCommuns }}
+                    </th>
+                    <th
+                      v-for="t in TYPES"
+                      :key="t"
+                      class="px-3 py-3 text-right"
+                      scope="col"
+                    >
+                      {{ LIBELLES_TYPE[t] }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                  <tr
+                    v-for="l in pageTextes.items"
+                    :key="l.texte?.id ?? ''"
+                  >
+                    <th
+                      class="px-4 py-3 font-semibold"
+                      scope="row"
+                    >
+                      <RouterLink
+                        v-if="l.texte"
+                        :to="`/textes/${l.texte.id}`"
+                      >
+                        {{ l.texte.libelle }}
+                      </RouterLink>
+                      <span v-else>{{ L.textes.horsTexte }}</span>
+                    </th>
+                    <td class="px-3 py-3 text-right font-mono">{{ nombre(l.total) }}</td>
+                    <td
+                      v-for="t in TYPES"
+                      :key="t"
+                      class="px-3 py-3 text-right font-mono"
+                    >
+                      {{ nombre(l[t]) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <nav
+              v-if="pageTextes.pages > 1"
+              :aria-label="L.scrutins.pagination"
+              class="mt-4 flex items-center gap-3"
+            >
+              <button
+                type="button"
+                class="btn px-2.5"
+                :disabled="pageTextes.page <= 1"
+                :aria-label="L.scrutins.precedent"
+                @click="maj({ page: String(pageTextes.page - 1) }, true)"
+              >
+                ‹
+              </button>
+              <span class="text-[13px] text-ink-2">
+                {{ L.scrutins.affichage(nombre(pageTextes.de), nombre(pageTextes.a), nombre(pageTextes.total)) }}
+              </span>
+              <button
+                type="button"
+                class="btn px-2.5"
+                :disabled="pageTextes.page >= pageTextes.pages"
+                :aria-label="L.scrutins.suivant"
+                @click="maj({ page: String(pageTextes.page + 1) }, true)"
+              >
+                ›
+              </button>
+            </nav>
+          </template>
+        </section>
+
+        <section
+          v-else
+          aria-labelledby="liste"
+        >
           <h2
             id="liste"
             class="mb-3 text-lg font-bold"

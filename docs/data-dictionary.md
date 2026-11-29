@@ -23,6 +23,8 @@ Version du schéma : `v1` (2026-11-18). Source de vérité exécutable : `etl/sr
 | `groupes/<id>.json` | un par groupe identifié | Une ligne par scrutin du groupe |
 | `deputes.json` | 1 | Noms des députés présents dans les votes |
 | `stats.json` | 1 | Indicateurs d'ALG-10 |
+| `textes.json` | 1 | Liste des textes (ALG-15) |
+| `textes/<id>.json` | un par texte | Scrutins d'un texte et indicateurs des groupes sur eux |
 | `qualite.json` | 1 | Page « Qualité des données » |
 | `manifeste.json` | 1 | Empreintes pour le garde-fou de déploiement et l'audit |
 
@@ -35,7 +37,7 @@ Limites de l'hébergement : moins de 20 000 fichiers au total (alerte à 15 000,
 `fragments` : liste de `{mois (AAAA-MM), nombre_scrutins (≥ 1), fichier}`, triée par mois.
 
 ### `scrutins-index/AAAA-MM.json`
-`mois`, `scrutins` : lignes triées par numéro de `{id, numero, date, titre, categorie {valeur, methode, a_verifier}, resultat, totaux {pour, contre, abstentions, non_votants, suffrages_exprimes, nombre_votants}}`.
+`mois`, `scrutins` : lignes triées par numéro de `{id, numero, date, titre, categorie {valeur, methode, a_verifier}, resultat, texte_id, totaux {pour, contre, abstentions, non_votants, suffrages_exprimes, nombre_votants}}`. `texte_id` : texte nommé dans le titre (ALG-15), `null` pour un scrutin « hors texte ».
 
 ### `scrutins/<id>.json`
 - `id`, `numero`, `date`, `titre`, `type_vote {code, libelle}`, `resultat` (`adopte` ou `rejete`).
@@ -62,6 +64,12 @@ Limites de l'hébergement : moins de 20 000 fichiers au total (alerte à 15 000,
 ### `stats.json`
 `bornes` (défaut `[20, 40, 60, 80]`), `libelles_tranches` (bornes numériques seules, sans qualificatif), `selections` : liste de `{id, filtres, nombre_scrutins, groupes}` pour `toutes`, `categorie:<c>` et `annee:<aaaa>`. Chaque groupe : `groupe_id`, `nb_scrutins`, `nb_scrutins_exclus_groupe_non_identifie`, `membres_scrutins`, `personnes_exprimees`, `personnes_avec_vote`, `pour`, `contre`, `abstentions`, `non_votants`, `sans_vote_enregistre`, `exprimes`, `scrutins_par_position_majoritaire {pour, contre, abstention, egalite, aucun_vote_exprime}`, `repartition_part_majoritaire` (un nombre de scrutins par tranche). Les groupes sont triés par libellé, jamais selon un indicateur. Les effectifs de plusieurs scrutins sont des **membres-scrutins** ; `personnes_*` sont des nombres de personnes distinctes.
 
+### `textes.json`
+`regles_version`, `textes` : liste de `{id, libelle, nombre_scrutins (≥ 1), premiere_date, derniere_date}`, triée par `derniere_date` décroissante puis libellé (jamais selon un indicateur). Le libellé est recopié du titre officiel ; un texte n'est pas forcément une loi adoptée.
+
+### `textes/<id>.json`
+`id`, `libelle`, `scrutins` (identifiants, par numéro croissant), `groupes` : mêmes champs que les groupes d'une sélection de `stats.json`, calculés sur les scrutins du texte (mêmes `bornes`).
+
 ### `qualite.json`
 `schema`, `statut_reconciliation` (`ok` ou `ecarts_connus`), `nombre_scrutins`, `archive_sha256`, `donnees_du`, `ecarts_connus` (liste de `{controle, scrutin_id, detail, attendu, obtenu, motif, valide_le}`), `classification {par_categorie, a_verifier, indetermine}`, `noms_non_resolus {groupes, deputes}`, `modifications` (`null` s'il n'y a pas de version publiée précédente, sinon `{nouveaux, supprimes, nombre_supprimes, modifies_chiffres, nombre_modifies_chiffres, modifies_autres, nombre_modifies_autres}` ; les listes sont limitées à 200 identifiants, les nombres sont exacts).
 
@@ -69,4 +77,5 @@ Limites de l'hébergement : moins de 20 000 fichiers au total (alerte à 15 000,
 `schema`, `entrees` (archive, versions des algorithmes, version des règles de classification : ce qui peut changer le résultat), `empreinte_entrees` (SHA-256 de `entrees`, sérialisé comme les autres fichiers), `donnees_sha256` (SHA-256 de la liste `chemin<TAB>sha256` de tous les fichiers sauf `manifeste.json` et `meta.json`), `scrutins` : `{<id>: {source_hash, empreinte_chiffres}}`. `empreinte_chiffres` couvre le résultat, les totaux, les compteurs de chaque groupe et la liste complète des votes : son changement signale qu'un chiffre officiel publié a changé.
 
 ## Historique
+- 2026-11-29 : textes (ALG-15) : `texte_id` dans l'index, `textes.json`, `textes/<id>.json`. Ajouts seulement, le schéma reste `v1`.
 - 2026-11-18 : première version, écrite avec le code d'ALG-11.

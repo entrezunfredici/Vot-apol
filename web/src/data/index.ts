@@ -6,6 +6,9 @@ import type {
   FichierIndex,
   FichierGroupe,
   FichierStats,
+  FichierTexte,
+  FichierTextes,
+  TexteListe,
   FragmentScrutins,
   LigneGroupe,
   GroupeListe,
@@ -85,6 +88,21 @@ export async function chargerStatsGroupes(): Promise<Map<string, StatsGroupe>> {
   const toutes = f.selections.find((s) => s.id === 'toutes')
   return new Map((toutes?.groupes ?? []).map((g) => [g.groupe_id, g]))
 }
+
+/**
+ * La liste des textes, triée par date du dernier scrutin. `null` si les données publiées ne la
+ * contiennent pas encore (404, ou page du site servie à la place) ; une panne réseau reste une erreur.
+ */
+export async function chargerTextes(): Promise<TexteListe[] | null> {
+  try {
+    return (await memo<FichierTextes>('textes.json')).textes
+  } catch (e) {
+    if (e instanceof ErreurChargement && (e.status === 404 || e.status === 200)) return null
+    throw e
+  }
+}
+
+export const chargerTexte = (id: string) => memo<FichierTexte>(`textes/${id}.json`)
 
 export async function chargerDeputes(): Promise<Map<string, DeputeListe>> {
   const f = await memo<FichierDeputes>('deputes.json')

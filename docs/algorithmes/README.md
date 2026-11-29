@@ -70,3 +70,4 @@ Références aux constats de `docs/analyse-donnees-sources.md`, aux décisions d
 | ALG-12 | Garde-fou avant déploiement (changement anormal, écarts nouveaux) | [Validé](ALG-12-garde-fou-deploiement.md) |
 | ALG-13 | Téléchargement de l'archive (URL, statut HTTP, taille, fraîcheur, comparaison d'empreinte) | [Validé](ALG-13-telechargement.md) |
 | ALG-14 | Vérification indépendante sur fichiers bruts tirés au hasard (garantie 3) | [Validé](ALG-14-verification-independante.md) |
+| ALG-15 | Rattachement d'un scrutin à un texte de loi | [Validé](ALG-15-rattachement-texte.md) |

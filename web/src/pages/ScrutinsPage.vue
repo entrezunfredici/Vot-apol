@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
+import ChoixTexte from '../components/ChoixTexte.vue'
 import EmptyPanel from '../components/EmptyPanel.vue'
 import ErrorPanel from '../components/ErrorPanel.vue'
 import ScrutinRow from '../components/ScrutinRow.vue'
@@ -10,12 +11,14 @@ import {
   chargerGroupe,
   chargerGroupes,
   chargerIndexComplet,
+  chargerTextes,
   etiquetteGroupe,
   type Categorie,
   type GroupeListe,
   type LigneGroupe,
   type PositionMajoritaireValeur,
   type Resultat,
+  type TexteListe,
 } from '../data'
 import { nombre } from '../format'
 import { L, libelleCategorie, libelleResultat } from '../lexique'
@@ -24,6 +27,7 @@ import {
   compterFiltresActifs,
   creerRecherche,
   filtrerParGroupe,
+  filtrerParTexte,
   numerosDePage,
   paginer,
   trier,
@@ -151,6 +155,19 @@ function libellePosition(p: PositionMajoritaireValeur): string {
   return p === 'aucune' ? L.chronologie.aucune : L.positions[p]
 }
 
+// --- Filtre par texte -------------------------------------------------------------------------------
+
+// Sans la liste (données antérieures, panne), le filtre n'est simplement pas proposé.
+const textes = shallowRef<TexteListe[] | null>(null)
+const textesCharges = ref(false)
+void chargerTextes()
+  .then((t) => (textes.value = t), () => undefined)
+  .finally(() => (textesCharges.value = true))
+
+const texteChoisi = computed(() => (textes.value?.some((t) => t.id === texte('texte')) ? texte('texte') : ''))
+// Même règle que pour le groupe : pas de liste non filtrée à la place de la liste demandée.
+const attenteTexte = computed(() => texte('texte') !== '' && !textesCharges.value)
+
 // --- Résultats ----------------------------------------------------------------------------------------
 
 const lignes = computed(() => index.donnees.value ?? [])
@@ -163,10 +180,11 @@ const retenus = computed(() => {
   if (groupeChoisi.value && historique.value?.id === groupeChoisi.value) {
     l = filtrerParGroupe(l, historique.value.lignes, positionGroupe.value)
   }
+  if (texteChoisi.value) l = filtrerParTexte(l, texteChoisi.value)
   return trier(l, tri.value)
 })
 const page = computed(() => paginer(retenus.value, pageDemandee.value, TAILLE_PAGE))
-const nbFiltres = computed(() => compterFiltresActifs(filtres.value) + (groupeChoisi.value ? 1 : 0))
+const nbFiltres = computed(() => compterFiltresActifs(filtres.value) + (groupeChoisi.value ? 1 : 0) + (texteChoisi.value ? 1 : 0))
 const effectifs = computed(() => {
   const n = new Map<Categorie, number>()
   for (const l of lignes.value) n.set(l.categorie.valeur, (n.get(l.categorie.valeur) ?? 0) + 1)
@@ -261,6 +279,18 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
             <p class="mt-2 text-xs text-ink-3">{{ L.scrutins.categorieNote }}</p>
           </div>
         </fieldset>
+
+        <div
+          v-if="textes"
+          class="border-t border-line py-3"
+        >
+          <ChoixTexte
+            id-champ="filtre-texte"
+            :textes="textes"
+            :modele="texteChoisi"
+            @choisir="maj({ texte: $event })"
+          />
+        </div>
 
         <fieldset
           v-if="groupes"
@@ -361,7 +391,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
       >
         <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <p
-            v-if="!index.chargement.value && !attenteGroupe"
+            v-if="!index.chargement.value && !attenteGroupe && !attenteTexte"
             class="text-[13px] text-ink-2"
           >
             {{ L.scrutins.nombreRetenu(nombre(retenus.length), nombre(lignes.length)) }}<template v-if="nbFiltres">
@@ -387,7 +417,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           @reessayer="chargerHistorique"
         />
         <SkeletonRows
-          v-else-if="index.chargement.value || attenteGroupe"
+          v-else-if="index.chargement.value || attenteGroupe || attenteTexte"
           :lignes="8"
         />
         <EmptyPanel

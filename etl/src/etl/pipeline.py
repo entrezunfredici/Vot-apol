@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -28,6 +28,7 @@ from .algos import (
     alg10_indicateurs_groupe,
     alg11_export_statique,
     alg11_schemas,
+    alg15_rattachement_texte,
 )
 from .algos.alg01_archive import (
     LIMITES_PAR_DEFAUT,
@@ -70,6 +71,7 @@ from .algos.alg13_telechargement import (
     ErreurReseau,
     telecharger,
 )
+from .algos.alg15_rattachement_texte import ErreurCorrectionsTextes, charger_corrections_textes
 from .config import DATA_DIR, SOURCE_URL, URL_REFERENTIELS, URL_SCRUTINS
 from .io.db import (
     DepotSqlite,
@@ -112,6 +114,7 @@ from .models import (
 
 ECARTS_CONNUS = Path(__file__).parents[2] / "ecarts_connus.json"
 CORRECTIONS_CLASSIFICATION = Path(__file__).parents[2] / "corrections_classification.json"
+CORRECTIONS_TEXTES = Path(__file__).parents[2] / "corrections_textes.json"
 JOURNAUX = DATA_DIR / "journaux"
 
 
@@ -148,13 +151,13 @@ def version_etl() -> str:
 def version_algorithmes() -> str:
     """ALG-12.1 : empreinte du code des algorithmes qui produisent les données publiées.
 
-    Couvre ALG-02, 03, 04, 06, 08, 09, 10 et 11 (et les schémas d'export) : une correction d'un de
+    Couvre ALG-02, 03, 04, 06, 08, 09, 10, 11 et 15 (et les schémas d'export) : une correction d'un de
     ces algorithmes doit faire traiter à nouveau une archive pourtant inchangée.
     """
     modules = (
         alg02_normalisation, alg03_position_majoritaire, alg04_extraction_scrutin,
         alg06_mises_au_point, alg08_classification, alg09_resolution_noms,
-        alg10_indicateurs_groupe, alg11_export_statique, alg11_schemas,
+        alg10_indicateurs_groupe, alg11_export_statique, alg11_schemas, alg15_rattachement_texte,
     )  # fmt: skip
     return calculer_version_etl(Path(m.__file__).read_text(encoding="utf-8") for m in modules)
 
@@ -368,7 +371,25 @@ def _ecarts_publies(reconciliation, connus) -> list[dict]:
     return publies
 
 
-def entrees_composites(archive_sha256: str, referentiels_sha256: str | None) -> dict:
+def empreintes_corrections(classification, textes) -> dict[str, str]:
+    """ALG-12.1 : empreinte du contenu des tables de corrections manuelles.
+
+    Sans elle, une correction ajoutée alors que l'archive ne change pas resterait sans effet. Le
+    contenu lu est haché, pas le fichier : une mise en forme différente ne déclenche rien.
+    """
+
+    def empreinte(table) -> str:
+        return hashlib.sha256(serialiser([asdict(c) for c in table])).hexdigest()
+
+    return {
+        "corrections_classification_sha256": empreinte(classification),
+        "corrections_textes_sha256": empreinte(textes),
+    }
+
+
+def entrees_composites(
+    archive_sha256: str, referentiels_sha256: str | None, corrections: dict[str, str]
+) -> dict:
     """ALG-12.1 : les entrées dont dépendent les données publiées (clé `entrees` du manifeste).
 
     Même composition pour la décision « rien à faire » (avant tout traitement) et pour l'export :
@@ -379,6 +400,7 @@ def entrees_composites(archive_sha256: str, referentiels_sha256: str | None) -> 
         "archive_sha256": archive_sha256,
         "version_etl": version_etl(),
         "version_regles_classification": VERSION_REGLES,
+        **corrections,
     }
     if referentiels_sha256 is not None:
         entrees["referentiels_sha256"] = referentiels_sha256
@@ -393,6 +415,7 @@ def executer_export(
     precedent: dict | None,
     referentiels_sha256: str | None = None,
     type_empreinte: str = "non_renseigne",
+    liste_corrections_textes=(),
 ) -> tuple[RapportExport, RapportReconciliation, int]:
     """ALG-05 (base) -> ALG-11 : renvoie (rapport d'export, réconciliation, 1 si publication KO).
 
@@ -414,7 +437,9 @@ def executer_export(
             nombre_scrutins_base=base["nombre_scrutins"],
             ecarts_connus=_ecarts_publies(reconciliation, connus),
             corrections=tuple(liste_corrections),
+            corrections_textes=tuple(liste_corrections_textes),
             entrees={"versions_algorithmes": version_algorithmes()}
+            | empreintes_corrections(liste_corrections, liste_corrections_textes)
             | ({"referentiels_sha256": referentiels_sha256} if referentiels_sha256 else {}),
             manifeste_precedent=precedent,
         )
@@ -441,6 +466,7 @@ def run_export(
     ecarts_connus: str | Path = ECARTS_CONNUS,
     corrections: str | Path = CORRECTIONS_CLASSIFICATION,
     manifeste_precedent: str | Path | None = None,
+    corrections_textes: str | Path = CORRECTIONS_TEXTES,
 ) -> int:
     """ALG-05 (base) -> ALG-11 : exporte les fichiers publics vers `out_dir`, ou ne change rien.
 
@@ -453,17 +479,25 @@ def run_export(
     try:
         connus = charger_ecarts_connus(ecarts_connus)
         liste_corrections = charger_corrections(corrections)
+        liste_textes = charger_corrections_textes(corrections_textes)
         precedent = (
             json.loads(Path(manifeste_precedent).read_text(encoding="utf-8"))
             if manifeste_precedent
             else None
         )
-    except (ErreurEcartsConnus, ErreurCorrections, OSError, ValueError) as exc:
+    except (
+        ErreurEcartsConnus,
+        ErreurCorrections,
+        ErreurCorrectionsTextes,
+        OSError,
+        ValueError,
+    ) as exc:
         print(f"entrée illisible : {exc}")
         return 2
     rapport, _, echec_publication = executer_export(
-        db_path, out_dir, connus, liste_corrections, precedent
-    )
+        db_path, out_dir, connus, liste_corrections, precedent,
+        liste_corrections_textes=liste_textes,
+    )  # fmt: skip
     if echec_publication:
         return 1
     print(json.dumps(rapport.__dict__, indent=2, ensure_ascii=False, default=list))
@@ -490,6 +524,7 @@ class ConfigSync:
     mode_sur: bool = True  # jamais de publication automatique sans instruction explicite
     ecarts_connus: Path = ECARTS_CONNUS
     corrections: Path = CORRECTIONS_CLASSIFICATION
+    corrections_textes: Path = CORRECTIONS_TEXTES
     autoriser_http_local: bool = False  # tests uniquement
     verificateur: Path = SCRIPT_VERIFICATION
 
@@ -614,7 +649,8 @@ def run_sync(
     try:
         connus = charger_ecarts_connus(cfg.ecarts_connus)
         liste_corrections = charger_corrections(cfg.corrections)
-    except (ErreurEcartsConnus, ErreurCorrections) as exc:
+        liste_textes = charger_corrections_textes(cfg.corrections_textes)
+    except (ErreurEcartsConnus, ErreurCorrections, ErreurCorrectionsTextes) as exc:
         print(f"entrée illisible : {exc}")
         return 2
 
@@ -649,7 +685,9 @@ def run_sync(
         return _conclure_sync(_entrees_en_echec(cfg, precedent, telechargement=ref), cfg)
 
     # ALG-12.1 : « rien à faire » si TOUTES les entrées sont identiques à celles de la version publiée
-    entrees = entrees_composites(tele.sha256, ref.sha256)
+    entrees = entrees_composites(
+        tele.sha256, ref.sha256, empreintes_corrections(liste_corrections, liste_textes)
+    )
     if not doit_traiter(entrees, precedent, cfg.forcer):
         courant = {
             "empreinte_entrees": empreinte_entrees(entrees),
@@ -702,6 +740,7 @@ def run_sync(
         str(base), str(cfg.sortie), connus, liste_corrections, precedent,
         referentiels_sha256=ref.sha256,
         type_empreinte=rapport_import.type_empreinte or "non_renseigne",
+        liste_corrections_textes=liste_textes,
     )  # fmt: skip
     _afficher_reconciliation(reconciliation)
     rapports = {

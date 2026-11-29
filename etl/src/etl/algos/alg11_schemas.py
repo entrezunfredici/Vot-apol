@@ -187,6 +187,7 @@ SCHEMA_INDEX_FRAGMENT = Objet(
                 {
                     "id": _S, "numero": Entier(1), "date": _S, "titre": _S,
                     "categorie": _CATEGORIE_INDEX, "resultat": _S, "totaux": _TOTAUX_INDEX,
+                    "texte_id": OuNul(_S),
                 }
             )
         ),
@@ -255,6 +256,22 @@ SCHEMA_STATS = Objet(
         ),
     }
 )  # fmt: skip
+SCHEMA_TEXTES = Objet(
+    {
+        "regles_version": _S,
+        "textes": Liste(
+            Objet(
+                {
+                    "id": _S, "libelle": Chaine(non_vide=True), "nombre_scrutins": Entier(1),
+                    "premiere_date": _S, "derniere_date": _S,
+                }
+            )
+        ),
+    }
+)  # fmt: skip
+SCHEMA_TEXTE = Objet(
+    {"id": _S, "libelle": Chaine(non_vide=True), "scrutins": Liste(_S), "groupes": Liste(_INDICATEURS)}
+)
 SCHEMA_QUALITE = Objet(
     {
         "schema": _S, "statut_reconciliation": _S, "nombre_scrutins": _I,
@@ -298,12 +315,15 @@ def schema_pour(chemin: str) -> Objet | None:
         return SCHEMA_SCRUTIN
     if chemin.startswith("groupes/"):
         return SCHEMA_GROUPE
+    if chemin.startswith("textes/"):
+        return SCHEMA_TEXTE
     return {
         "meta.json": SCHEMA_META,
         "scrutins-index.json": SCHEMA_INDEX,
         "groupes.json": SCHEMA_GROUPES,
         "deputes.json": SCHEMA_DEPUTES,
         "stats.json": SCHEMA_STATS,
+        "textes.json": SCHEMA_TEXTES,
         "qualite.json": SCHEMA_QUALITE,
         "manifeste.json": SCHEMA_MANIFESTE,
     }.get(chemin)

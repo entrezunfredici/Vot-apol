@@ -564,7 +564,9 @@ def test_ALG_11_archive_complete_chiffres_de_la_fiche(tmp_path):
     assert sum(1 for c in fichiers if c.startswith("scrutins/")) == 8877
     assert sum(1 for c in fichiers if c.startswith("groupes/")) == 13
     assert len(json.loads(fichiers["deputes.json"])["deputes"]) == 652
-    assert len(fichiers) <= 8922
+    textes = json.loads(fichiers["textes.json"])["textes"]
+    assert sum(1 for c in fichiers if c.startswith("textes/")) == len(textes) == 281
+    assert len(fichiers) <= 9204
     index = json.loads(fichiers["scrutins-index.json"])["fragments"]
     assert len(index) <= 25 and sum(f["nombre_scrutins"] for f in index) == 8877
     total_votes = sum(len(json.loads(o)["votes"]) for c, o in fichiers.items() if c.startswith("scrutins/"))

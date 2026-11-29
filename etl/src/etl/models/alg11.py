@@ -5,6 +5,7 @@ from typing import Any
 
 from .alg08 import CorrectionTitre
 from .alg13 import MIO
+from .alg15 import CorrectionTexte
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ class ContexteExport:
     nombre_scrutins_base: int  # comptes de la base, comparés à meta.json (ALG-11.12)
     ecarts_connus: list[dict[str, Any]] = field(default_factory=list)  # écarts connus publiés
     corrections: tuple[CorrectionTitre, ...] = ()  # corrections manuelles d'ALG-08
+    corrections_textes: tuple[CorrectionTexte, ...] = ()  # corrections manuelles d'ALG-15
     entrees: dict[str, Any] = field(default_factory=dict)  # versions, référentiels (ALG-12)
     manifeste_precedent: dict[str, Any] | None = None  # manifeste de la version publiée
 

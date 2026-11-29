@@ -278,3 +278,19 @@ def test_verifier_deploiement_compare_meta_en_ligne(sources, tmp_path):
     assert run_verifier_deploiement(URL_PUBLIEE, cfg.sortie, en_ligne, PARAMS) == 1
     # absent en ligne (404) : non confirmé aussi
     assert run_verifier_deploiement(URL_PUBLIEE, cfg.sortie, _Transport(), PARAMS) == 1
+
+
+@pytest.mark.parametrize("table", ["corrections", "corrections_textes"])
+def test_sync_une_correction_ajoutee_relance_le_traitement(sources, tmp_path, table):
+    """ALG-12.1 : archive inchangée mais table de corrections modifiée : pas « rien à faire »."""
+    premier = _cfg(tmp_path / "a")
+    assert _sync(premier, _transport(sources)) == 0
+    entree = {
+        "corrections": {"id": "VTANR5L17V1", "titre": "x", "categorie": "procedure"},
+        "corrections_textes": {"libelle_source": "x", "libelle_retenu": "y"},
+    }[table] | {"motif": "m", "valide_le": "2026-11-29", "valide_par": "test"}
+    fichier = tmp_path / "corrections.json"
+    fichier.write_text(json.dumps([entree]), encoding="utf-8")
+    second = _cfg(tmp_path / "b", **{table: fichier})
+    assert _sync(second, _transport(sources, publie=_publie(premier.sortie))) == 0
+    assert _decision(second)["decision"] != "rien_a_faire"

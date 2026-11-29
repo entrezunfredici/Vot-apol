@@ -1,5 +1,5 @@
 # ALG-12 — Garde-fou avant déploiement (changement anormal, écarts nouveaux)
-Statut : Validé    Version : 2    Date : 2026-11-18
+Statut : Validé    Version : 3    Date : 2026-11-29
 
 ## But
 Décider, à partir des rapports des étapes précédentes et d'une comparaison avec la version **publiée**, si les données peuvent être déployées automatiquement, doivent attendre une validation humaine, ou doivent être bloquées ; la décision est toujours accompagnée de ses raisons, et rien n'est jamais déployé sans que cette décision l'autorise.
@@ -71,8 +71,9 @@ prec     = manifeste_precedent (absent si aucune publication)
 cour     = manifeste_courant
 raisons  = liste vide
 
-empreinte_entrees = SHA256(canonique{archive_sha256, versions des algorithmes ALG-02 à ALG-11,
-                      sha256 de chaque référentiel, version des règles de classification})
+empreinte_entrees = SHA256(canonique{archive_sha256, versions des algorithmes ALG-02 à ALG-15,
+                      sha256 de chaque référentiel, version des règles de classification,
+                      sha256 du contenu de chaque table de corrections manuelles})
 si empreinte_entrees = celle du manifeste publié et non forcer:
     decision = "rien_a_faire" ; arrêt                                              [1]
 
@@ -121,7 +122,7 @@ Propriétés : une règle B vraie impose `bloquer` quelles que soient les autres
 ## Algorithme
 | # | Étape | Justification |
 |---|-------|---------------|
-| 1 | Calculer l'`empreinte_entrees` du téléchargement (archive, version des algorithmes de transformation, empreintes des référentiels, version des règles de classification). Si elle est égale à celle de la version **publiée** et que `forcer` est faux : `rien_a_faire`, arrêt | Cahier §10 : ne pas importer ni déployer si rien n'a changé. Une archive inchangée ne suffit pas : une correction d'algorithme (ALG-03, ALG-08…) ou un nouveau référentiel peut changer les données publiées. Si seule l'archive est inchangée mais que d'autres entrées ont changé, on continue (le diff d'étape 3 dira si des chiffres publiés bougent). On compare à la version publiée et **non** au dernier import : si un déploiement a échoué, l'exécution suivante doit retenter |
+| 1 | Calculer l'`empreinte_entrees` du téléchargement (archive, version des algorithmes de transformation, empreintes des référentiels, version des règles de classification, contenu des tables de corrections manuelles de classification et de textes). Si elle est égale à celle de la version **publiée** et que `forcer` est faux : `rien_a_faire`, arrêt | Cahier §10 : ne pas importer ni déployer si rien n'a changé. Une archive inchangée ne suffit pas : une correction d'algorithme (ALG-03, ALG-08…) ou un nouveau référentiel peut changer les données publiées. Si seule l'archive est inchangée mais que d'autres entrées ont changé, on continue (le diff d'étape 3 dira si des chiffres publiés bougent). On compare à la version publiée et **non** au dernier import : si un déploiement a échoué, l'exécution suivante doit retenter |
 | 2 | Évaluer G01 à G05 ; si au moins une est vraie : `bloquer`, avec **toutes** les raisons | Un échec de contrôle ne se discute pas ; le rapport doit tout dire d'un coup |
 | 3 | Calculer `diff` entre manifestes (étape non exécutée s'il n'y a pas de manifeste précédent, `nouveaux` = tous) | Mesure objective de l'ampleur du changement |
 | 4 | Évaluer V00 à V08 ; relever **toutes** celles qui sont vraies | Idem |
@@ -164,7 +165,7 @@ Tests sur des rapports construits (aucune donnée parlementaire n'est produite) 
 
 ## Précisions à l'implémentation (2026-11-18)
 - **G02** est évaluée de façon plus stricte que la liste de la fiche : tout statut d'import autre que `termine` bloque (donc aussi `simulation`, qui n'écrit rien et ne doit jamais autoriser un déploiement). De même **G03** bloque tout statut de réconciliation autre que `ok`, `ecarts_connus` et `ecarts_informatifs`, et **G04** tout statut d'export autre que `ok` : on ne devine pas un statut inconnu.
-- **Deux appels.** `doit_traiter(entrees_courantes, manifeste_publie, forcer)` répond à l'étape 1 *avant* de télécharger et d'importer (cahier §10) ; `decider(...)` est appelé après l'export et refait le test d'étape 1 sur `manifeste.json`. Les deux utilisent `empreinte_entrees` (ALG-11), qui couvre l'archive, `version_etl`, `versions_algorithmes` (empreinte du code d'ALG-02, 03, 04, 06, 08, 09, 10, 11 et des schémas d'export), la version des règles de classification et, quand ils sont connus, les empreintes des référentiels.
+- **Deux appels.** `doit_traiter(entrees_courantes, manifeste_publie, forcer)` répond à l'étape 1 *avant* de télécharger et d'importer (cahier §10) ; `decider(...)` est appelé après l'export et refait le test d'étape 1 sur `manifeste.json`. Les deux utilisent `empreinte_entrees` (ALG-11), qui couvre l'archive, `version_etl`, `versions_algorithmes` (empreinte du code d'ALG-02, 03, 04, 06, 08, 09, 10, 11, 15 et des schémas d'export), la version des règles de classification, les empreintes des deux tables de corrections manuelles et, quand ils sont connus, les empreintes des référentiels.
 - `decision.json` contient `decision`, `raisons`, `diff`, `donnees_sha256`, `empreinte_entrees` et `rapport_sha256` (SHA-256 des cinq premiers champs) : c'est l'empreinte qui relie une approbation à un artefact précis.
 - `deploiement_autorise(decision, approuvee, rapport_sha256_artefact)` n'autorise que l'artefact décidé (`publier`, ou `attente_validation` approuvée) ; `bloquer` et `rien_a_faire` n'autorisent jamais. `verifier_deploiement(meta_en_ligne, archive_sha256, nombre_scrutins)` fait l'étape 9.
 - Hors de cette fiche : le workflow GitHub Actions et la commande qui assemble les rapports (`etl sync`, `etl autoriser`, `etl verifier-deploiement`, code dans `pipeline.py`), décrits dans `docs/deployment.md`.
@@ -181,6 +182,7 @@ Tests sur des rapports construits (aucune donnée parlementaire n'est produite) 
 Cahier technique §10 et §11 ; `docs/methodology.md` (garanties 2, 4, 5, 6) ; `.agents/AGENT.md` (« Ce que l'agent NE doit PAS faire », déploiement) ; `.agents/CONVENTIONS.md` (« Règles spécifiques export statique et déploiement ») ; fiches ALG-01, 05, 07, 09, 11, 13.
 
 ## Historique
+- v3 (2026-11-29) : le contenu des tables de corrections entre dans l'empreinte des entrées (étape 1), décision du responsable : sinon une correction ajoutée alors que l'archive ne change pas restait sans effet.
 - v1 (2026-11-03) : première rédaction.
 - v2 (2026-11-18) : questions tranchées ; règle G06 (ALG-14) ajoutée ; statut « Validé ».
 - 2026-11-19 : mise à jour rédactionnelle (périmètre, durée de conservation, renvoi vers `docs/deployment.md`) ; aucune règle modifiée, version inchangée.

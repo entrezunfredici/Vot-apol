@@ -56,6 +56,8 @@ export interface LigneIndex {
   titre: string
   categorie: CategorieIndex
   resultat: Resultat
+  /** texte nommé dans le titre ; absent des données publiées avant le 2026-11-29 */
+  texte_id?: string | null
   totaux: Totaux
 }
 
@@ -233,6 +235,27 @@ export interface FichierStats {
   bornes: number[]
   libelles_tranches: string[]
   selections: { id: string; filtres: string; nombre_scrutins: number; groupes: StatsGroupe[] }[]
+}
+
+export interface TexteListe {
+  id: string
+  libelle: string
+  nombre_scrutins: number
+  premiere_date: string
+  derniere_date: string
+}
+
+export interface FichierTextes {
+  regles_version: string
+  textes: TexteListe[]
+}
+
+/** `textes/<id>.json` : les scrutins d'un texte et les indicateurs des groupes sur eux. */
+export interface FichierTexte {
+  id: string
+  libelle: string
+  scrutins: string[]
+  groupes: StatsGroupe[]
 }
 
 export interface EcartConnu {

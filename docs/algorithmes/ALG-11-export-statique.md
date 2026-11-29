@@ -1,5 +1,5 @@
 # ALG-11 — Export statique (fichiers JSON, déterminisme, limites Cloudflare)
-Statut : Validé    Version : 2    Date : 2026-11-18
+Statut : Validé    Version : 3    Date : 2026-11-29
 
 ## But
 Produire, à partir de la base de travail, l'ensemble des fichiers JSON publics (`/data/v1/…`) : contenu exact et vérifiable, octets identiques à entrée identique, limites de l'hébergement respectées, aucune écriture partielle. Ces fichiers sont l'unique interface entre l'ETL et le site.
@@ -32,6 +32,8 @@ Sous `/data/v1/` (le contrat du cahier §8, complété).
 | `groupes/<id>.json` | une ligne par scrutin du groupe, **en tableau** (colonnes nommées une fois) : effectifs, position majoritaire (ALG-03), catégorie, date | 13 |
 | `deputes.json` | identifiant, nom, prénom des députés présents dans les votes | 1 |
 | `stats.json` | indicateurs d'ALG-10 pour les sélections précalculées | 1 |
+| `textes.json` | textes d'ALG-15 : identifiant, libellé, nombre de scrutins, première et dernière date ; chaque ligne d'index porte `texte_id` | 1 |
+| `textes/<id>.json` | scrutins d'un texte et indicateurs d'ALG-10 sur eux | un par texte (281 sur l'archive de 8 877) |
 | `qualite.json` | page « Qualité des données » : version, date, empreinte, écarts connus (ALG-05), scrutins modifiés depuis la publication précédente (ALG-12) | 1 |
 | `manifeste.json` | pour chaque scrutin : `source_hash` et `empreinte_chiffres` (définie dans ALG-12) ; sert à ALG-12 et à l'audit | 1 |
 
@@ -101,6 +103,8 @@ retourner RapportExport (nombre de fichiers, octets, plus gros fichier)         
 Propriétés : mêmes entrées → mêmes octets ; un échec laisse la version précédente intacte ; au plus 8 922 fichiers aujourd'hui pour 20 000 autorisés ; aucun champ de couleur, de rang de groupe ou de score. Exemple : `VTANR5L17V489` produit 12 groupes avec `groupe_id = null`, `ventilation_disponible = faux` et `sans_vote_enregistre = null`.
 
 ## Algorithme
+L'étape 7b (version 3) complète le pseudo-code ci-dessus, après l'étape 7.
+
 | # | Étape | Justification |
 |---|-------|---------------|
 | 1 | Vérifier que `etl validate` (ALG-05 niveau base) vient de rendre `ok` ou `ecarts_connus` sur cette base ; sinon refuser d'exporter | On n'exporte jamais une base dont les totaux ne se recoupent pas |
@@ -110,6 +114,7 @@ Propriétés : mêmes entrées → mêmes octets ; un échec laisse la version p
 | 5 | Ordonner : scrutins par numéro croissant ; groupes d'un scrutin par effectif décroissant puis identifiant puis rang (ordre annoncé dans l'interface) ; votes par rang du groupe, position (`pour`, `contre`, `abstention`, `non_votant`), identifiant du député ; groupes dans `groupes.json` par libellé puis identifiant (non résolus : par identifiant, à la fin) | Aucun classement fondé sur un indicateur ; sortie déterministe |
 | 6 | Découper l'index par mois de `date_scrutin` ; écrire `scrutins-index.json` (liste des fragments, un par mois ayant des scrutins) | 2,2 Mio d'index ne se chargent pas d'un seul bloc sur mobile |
 | 7 | `stats.json` : appeler ALG-10 pour chaque groupe et chaque sélection précalculée (voir question 3) | Les sélections libres sont calculées dans le navigateur à partir de `groupes/<id>.json` |
+| 7b | Pour chaque scrutin, appeler ALG-15 (texte nommé dans le titre) et porter `texte_id` sur sa ligne d'index ; écrire `textes.json` (trié par dernière date décroissante, puis libellé) et `textes/<id>.json` avec ALG-10 sur les scrutins du texte ; joindre au rapport les signalements d'ALG-15 ; à l'étape 12, vérifier aussi que chaque `texte_id` a son fichier et le bon nombre de scrutins | Regrouper les votes par texte sans alourdir `stats.json` ni refaire le calcul dans le navigateur |
 | 8 | Construire `manifeste.json` à partir des documents en mémoire, calculer la différence avec le manifeste publié (ALG-12, étape 3), puis écrire `qualite.json` et `meta.json` : valeurs lues dans la base (`imports`, rapport ALG-05) et dans cette différence ; **aucune heure lue sur l'horloge système** | Mêmes entrées → mêmes octets ; `qualite.json` dépend de la différence |
 | 9 | Sérialiser chaque fichier : JSON, clés triées (`sort_keys`), séparateurs `,` et `:` sans espace, `ensure_ascii = faux`, `allow_nan = faux`, UTF-8 sans BOM, un saut de ligne `\n` final | Octets reproductibles ; les diffs et l'empreinte sont exploitables |
 | 10 | Valider chaque fichier : se relit comme du JSON ; conforme à son schéma documenté dans `docs/data-dictionary.md` | Le contrat est une interface publique : un fichier non conforme n'est jamais publié |
@@ -160,4 +165,5 @@ Cahier technique §3, §8, §10 ; `.agents/CONVENTIONS.md` (« Règles spécifiq
 ## Historique
 - v1 (2026-11-03) : première rédaction.
 - v2 (2026-11-18) : questions tranchées par le responsable du projet ; statut « Validé ».
+- v3 (2026-11-29) : étape 7b (textes, ALG-15), validée par le responsable. Sur l'archive de 8 877 scrutins, l'export compte 9 201 fichiers (les « 8 922 au plus » ci-dessus datent de la version 2).
 - 2026-11-18 : code et tests écrits ; écart de taille des fichiers `groupes/<id>.json` mesuré et résolu par le compactage des lignes (voir « Écart mesuré et décision »).

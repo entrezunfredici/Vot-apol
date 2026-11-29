@@ -1,6 +1,6 @@
 """ALG-11 : Export statique (fichiers JSON, déterminisme, limites Cloudflare).
 
-Spécification : docs/algorithmes/ALG-11-export-statique.md (statut « Validé », version 2).
+Spécification : docs/algorithmes/ALG-11-export-statique.md (statut « Validé », version 3).
 Fonction pure : elle reçoit les scrutins (un `LotScrutin` par scrutin, lus dans la base par
 etl/io/db.py) et renvoie les octets de chaque fichier public ; l'écriture et la publication du
 répertoire sont dans etl/io/fs.py. Aucune heure n'est lue : tout vient des entrées.
@@ -29,6 +29,12 @@ from .alg06_mises_au_point import corriger_effectifs
 from .alg08_classification import classifier
 from .alg10_indicateurs_groupe import calculer_indicateurs, libelles_tranches
 from .alg11_schemas import COLONNES_GROUPE, valider
+from .alg15_rattachement_texte import (
+    VERSION_REGLES_TEXTES,
+    corrections_sans_effet,
+    rattacher_texte,
+    suggerer_rapprochements,
+)
 
 SCHEMA = "v1"
 URL_OFFICIELLE = "https://www.assemblee-nationale.fr/dyn/17/scrutins/{numero}"
@@ -108,6 +114,18 @@ def calculer_diff(
 
 
 @dataclass
+class _Texte:
+    """Scrutins d'un texte et lignes nécessaires à ses indicateurs (ALG-15.9 puis ALG-10)."""
+
+    libelle: str
+    cle: str
+    scrutins: list[str] = field(default_factory=list)
+    dates: list[str] = field(default_factory=list)
+    lignes: list[LigneGroupeScrutin] = field(default_factory=list)
+    votes: list[LigneVoteSelection] = field(default_factory=list)
+
+
+@dataclass
 class _Cumuls:
     """Ce qui s'accumule scrutin après scrutin pour construire les fichiers transversaux."""
 
@@ -121,6 +139,9 @@ class _Cumuls:
     categories: Counter = field(default_factory=Counter)
     a_verifier: int = 0
     echantillon: dict[str, LotScrutin] = field(default_factory=dict)
+    textes: dict[str, _Texte] = field(default_factory=dict)  # texte_id -> cumul (ALG-15)
+    titres: list[str] = field(default_factory=list)
+    avertissements_textes: list[str] = field(default_factory=list)
 
 
 def _position_dict(p) -> dict[str, Any]:
@@ -253,11 +274,25 @@ def construire_document(lot: LotScrutin, contexte: ContexteExport) -> tuple[dict
 
 
 def _cumuler(cumuls: _Cumuls, lot: LotScrutin, document: dict, classification, serie: int,
-             params: ParametresExport) -> bytes:  # fmt: skip
+             params: ParametresExport, contexte: ContexteExport) -> bytes:  # fmt: skip
     s = lot.scrutin
     cat = classification.categorie
     cumuls.categories[cat] += 1
     cumuls.a_verifier += int(classification.a_verifier)
+    # ALG-11.7b : texte nommé dans le titre (ALG-15) ; les scrutins arrivent par numéro croissant,
+    # le libellé conservé est donc celui du premier (ALG-15.8)
+    rattachement = rattacher_texte(s.titre, contexte.corrections_textes)
+    cumuls.titres.append(s.titre)
+    cumuls.avertissements_textes.extend(f"texte {s.id} : {a}" for a in rattachement.avertissements)
+    texte = None
+    if rattachement.texte_id is not None:
+        texte = cumuls.textes.setdefault(
+            rattachement.texte_id, _Texte(rattachement.libelle, rattachement.cle)
+        )
+        if texte.cle != rattachement.cle:
+            raise ErreurDonnee(f"{s.id} : deux textes de même identifiant {rattachement.texte_id}")
+        texte.scrutins.append(s.id)
+        texte.dates.append(s.date_scrutin)
     # ALG-11.6 : index par mois de date_scrutin
     cumuls.index_par_mois[s.date_scrutin[:7]].append(
         {
@@ -271,6 +306,7 @@ def _cumuler(cumuls: _Cumuls, lot: LotScrutin, document: dict, classification, s
                 "a_verifier": classification.a_verifier,
             },
             "resultat": s.resultat_code,
+            "texte_id": rattachement.texte_id,
             "totaux": {k: document["totaux"][k] for k in (
                 "pour", "contre", "abstentions", "non_votants", "suffrages_exprimes",
                 "nombre_votants")},
@@ -297,19 +333,91 @@ def _cumuler(cumuls: _Cumuls, lot: LotScrutin, document: dict, classification, s
     cumuls.deputes_vus.update(v.depute_id for v in lot.votes)
     cumuls.deputes_vus.update(m.depute_id for m in lot.mises_au_point)
     # lignes pour ALG-10
-    for g in lot.groupes:
-        cumuls.lignes_stats.append(
-            LigneGroupeScrutin(s.id, s.date_scrutin, cat, s.resultat_code, s.type_vote_code,
-                               g.groupe_id, g.membres, g.pour, g.contre, g.abstentions,
-                               g.non_votants)
-        )
-    cumuls.votes_stats.extend(
-        LigneVoteSelection(s.id, v.groupe_id, v.depute_id, v.position) for v in lot.votes
-    )
+    lignes = [
+        LigneGroupeScrutin(s.id, s.date_scrutin, cat, s.resultat_code, s.type_vote_code,
+                           g.groupe_id, g.membres, g.pour, g.contre, g.abstentions, g.non_votants)
+        for g in lot.groupes
+    ]  # fmt: skip
+    votes = [LigneVoteSelection(s.id, v.groupe_id, v.depute_id, v.position) for v in lot.votes]
+    cumuls.lignes_stats.extend(lignes)
+    cumuls.votes_stats.extend(votes)
+    if texte is not None:
+        texte.lignes.extend(lignes)
+        texte.votes.extend(votes)
     # ALG-11.13 : un scrutin sur `pas_echantillon` est conservé pour la relecture
     if serie % params.pas_echantillon == 0:
         cumuls.echantillon[s.id] = lot
     return octets
+
+
+def _indicateurs_dict(i) -> dict[str, Any]:
+    return {
+        "groupe_id": i.groupe_id,
+        "nb_scrutins": i.nb_scrutins,
+        "nb_scrutins_exclus_groupe_non_identifie": i.nb_scrutins_exclus_groupe_non_identifie,
+        "membres_scrutins": i.membres_scrutins,
+        "personnes_exprimees": i.personnes_exprimees,
+        "personnes_avec_vote": i.personnes_avec_vote,
+        "pour": i.pour,
+        "contre": i.contre,
+        "abstentions": i.abstentions,
+        "non_votants": i.non_votants,
+        "sans_vote_enregistre": i.sans_vote_enregistre,
+        "exprimes": i.exprimes,
+        "scrutins_par_position_majoritaire": i.scrutins_par_position_majoritaire,
+        "repartition_part_majoritaire": list(i.repartition_part_majoritaire),
+    }
+
+
+def _fichiers_textes(
+    cumuls: _Cumuls, referentiels: ReferentielsExport, params: ParametresExport
+) -> dict[str, bytes]:
+    """ALG-11.7b : `textes.json` et un fichier par texte, indicateurs d'ALG-10 sur ses scrutins."""
+    libelles = {g: lib for g, (lib, _) in referentiels.groupes.items()}
+    fichiers: dict[str, bytes] = {}
+    liste = []
+    for tid, texte in sorted(cumuls.textes.items()):
+        indicateurs = calculer_indicateurs(
+            texte.lignes, texte.votes, f"texte {tid}", params.bornes, libelles
+        )
+        fichiers[f"textes/{tid}.json"] = serialiser(
+            {
+                "id": tid,
+                "libelle": texte.libelle,
+                "scrutins": texte.scrutins,
+                "groupes": [_indicateurs_dict(i) for i in indicateurs],
+            }
+        )
+        # ALG-15.9 : agrégats du texte
+        liste.append(
+            {
+                "id": tid,
+                "libelle": texte.libelle,
+                "nombre_scrutins": len(texte.scrutins),
+                "premiere_date": min(texte.dates),
+                "derniere_date": max(texte.dates),
+            }
+        )
+    # date du dernier scrutin décroissante, puis libellé : jamais selon un indicateur
+    liste.sort(key=lambda t: (t["libelle"].casefold(), t["id"]))
+    liste.sort(key=lambda t: t["derniere_date"], reverse=True)
+    fichiers["textes.json"] = serialiser({"regles_version": VERSION_REGLES_TEXTES, "textes": liste})
+    return fichiers
+
+
+def _signalements_textes(cumuls: _Cumuls, contexte: ContexteExport) -> list[str]:
+    """ALG-15, « repérer » : à relire par une personne ; rien n'est appliqué automatiquement."""
+    return (
+        cumuls.avertissements_textes
+        + [
+            f"correction_texte_sans_effet : {libelle}"
+            for libelle in corrections_sans_effet(cumuls.titres, contexte.corrections_textes)
+        ]
+        + [
+            f"textes_proches : « {a} » / « {b} »"
+            for a, b in suggerer_rapprochements(t.cle for t in cumuls.textes.values())
+        ]
+    )
 
 
 def _stats(cumuls: _Cumuls, referentiels: ReferentielsExport, params: ParametresExport) -> dict:
@@ -336,25 +444,7 @@ def _stats(cumuls: _Cumuls, referentiels: ReferentielsExport, params: Parametres
                 "id": sid,
                 "filtres": filtres,
                 "nombre_scrutins": len({lg.scrutin_id for lg in lignes}),
-                "groupes": [
-                    {
-                        "groupe_id": i.groupe_id,
-                        "nb_scrutins": i.nb_scrutins,
-                        "nb_scrutins_exclus_groupe_non_identifie": i.nb_scrutins_exclus_groupe_non_identifie,
-                        "membres_scrutins": i.membres_scrutins,
-                        "personnes_exprimees": i.personnes_exprimees,
-                        "personnes_avec_vote": i.personnes_avec_vote,
-                        "pour": i.pour,
-                        "contre": i.contre,
-                        "abstentions": i.abstentions,
-                        "non_votants": i.non_votants,
-                        "sans_vote_enregistre": i.sans_vote_enregistre,
-                        "exprimes": i.exprimes,
-                        "scrutins_par_position_majoritaire": i.scrutins_par_position_majoritaire,
-                        "repartition_part_majoritaire": list(i.repartition_part_majoritaire),
-                    }
-                    for i in indicateurs
-                ],
+                "groupes": [_indicateurs_dict(i) for i in indicateurs],
             }
         )
     return {
@@ -407,7 +497,7 @@ def exporter(
             serie += 1
             document, classification = construire_document(lot, contexte)
             fichiers[f"scrutins/{lot.scrutin.id}.json"] = _cumuler(
-                cumuls, lot, document, classification, serie, params
+                cumuls, lot, document, classification, serie, params, contexte
             )
     except ErreurDonnee as exc:
         return echec("erreur_donnee", str(exc))
@@ -474,6 +564,12 @@ def exporter(
 
     # ALG-11.7 : indicateurs d'ALG-10
     fichiers["stats.json"] = serialiser(_stats(cumuls, referentiels, params))
+    # ALG-11.7b : fichiers par texte et signalements à relire (ALG-15)
+    try:
+        fichiers.update(_fichiers_textes(cumuls, referentiels, params))
+    except ErreurDonnee as exc:
+        return echec("erreur_donnee", str(exc))
+    rapport.avertissements.extend(_signalements_textes(cumuls, contexte))
 
     # ALG-11.8 : qualité (différence avec la version publiée), puis manifeste et meta ;
     # aucune heure lue sur l'horloge : `donnees_du` vient de la base
@@ -588,12 +684,22 @@ def _verifier_references(fichiers: dict[str, bytes], contexte: ContexteExport) -
     if meta["nombre_groupes"] != len(groupes):
         return "meta.nombre_groupes ≠ groupes.json"
     deputes = {d["id"] for d in json.loads(fichiers["deputes.json"])["deputes"]}
+    textes = {t["id"]: t for t in json.loads(fichiers["textes.json"])["textes"]}
+    rattaches: Counter = Counter()
     for fragment in json.loads(fichiers["scrutins-index.json"])["fragments"]:
         if fragment["fichier"] not in fichiers:
             return f"fragment sans fichier : {fragment['fichier']}"
         for ligne in json.loads(fichiers[fragment["fichier"]])["scrutins"]:
             if f"scrutins/{ligne['id']}.json" not in fichiers:
                 return f"ligne d'index sans fichier : {ligne['id']}"
+            if ligne["texte_id"] is not None:
+                rattaches[ligne["texte_id"]] += 1
+    # chaque texte cité existe, a son fichier, et compte exactement ses scrutins (ALG-15)
+    if dict(rattaches) != {tid: t["nombre_scrutins"] for tid, t in textes.items()}:
+        return "textes.json ne correspond pas aux lignes d'index"
+    for tid in textes:
+        if f"textes/{tid}.json" not in fichiers:
+            return f"texte sans fichier : {tid}"
     for chemin, octets in fichiers.items():
         if not chemin.startswith("scrutins/"):
             continue

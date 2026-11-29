@@ -1,6 +1,7 @@
 """Tests du script de reprise des données publiées (redéploiement du front seul)."""
 
 import functools
+import hashlib
 import http.server
 import importlib.util
 import json
@@ -120,6 +121,32 @@ def test_refuse_un_nom_de_fichier_sortant_du_dossier(export, tmp_path):
     finally:
         arret()
     assert not (tmp_path / "copie").exists()
+
+
+def test_reprend_une_publication_anterieure_sans_textes(export, tmp_path):
+    publie = tmp_path / "publie"
+    shutil.copytree(export, publie)
+    (publie / "textes.json").unlink()
+    shutil.rmtree(publie / "textes")
+    lignes = "".join(
+        f"{c}\t{hashlib.sha256(p.read_bytes()).hexdigest()}\n"
+        for c, p in sorted((p.relative_to(publie).as_posix(), p) for p in publie.rglob("*") if p.is_file())
+        if c not in R.HORS_EMPREINTE
+    )
+    empreinte = hashlib.sha256(lignes.encode()).hexdigest()
+    for nom, cle, valeur in (
+        ("manifeste.json", "donnees_sha256", empreinte),
+        ("meta.json", "version_donnees", empreinte[:16]),
+    ):
+        contenu = json.loads((publie / nom).read_text(encoding="utf-8")) | {cle: valeur}
+        (publie / nom).write_text(json.dumps(contenu), encoding="utf-8")
+    url, arret = servir(publie)
+    try:
+        n = R.recuperer(url, tmp_path / "copie")
+    finally:
+        arret()
+    assert n == sum(p.is_file() for p in publie.rglob("*"))
+    assert not (tmp_path / "copie" / "textes.json").exists()
 
 
 def test_refuse_une_adresse_non_https(tmp_path):

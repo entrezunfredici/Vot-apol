@@ -58,6 +58,16 @@ def telecharger(base: str, chemin: str) -> bytes:
     raise Refus(f"{chemin} : téléchargement impossible ({derniere})")
 
 
+def telecharger_si_publie(base: str, chemin: str) -> bytes | None:
+    """Comme `telecharger`, mais `None` si le fichier n'existe pas (publication antérieure)."""
+    try:
+        return telecharger(base, chemin)
+    except Refus as e:
+        if isinstance(e.__cause__, urllib.error.HTTPError) and e.__cause__.code == 404:
+            return None
+        raise
+
+
 def recuperer(url_publiee: str, sortie: Path) -> int:
     """Télécharge et vérifie les données ; retourne le nombre de fichiers écrits."""
     base = url_publiee if url_publiee.endswith("/") else url_publiee + "/"
@@ -68,11 +78,18 @@ def recuperer(url_publiee: str, sortie: Path) -> int:
     for chemin in FIXES:
         fichiers[chemin] = telecharger(base, chemin)
 
+    # textes.json (ALG-15) n'existe pas dans les publications antérieures ; l'empreinte des données,
+    # vérifiée plus bas, refuserait de toute façon une absence anormale
+    textes = telecharger_si_publie(base, "textes.json")
+    if textes is not None:
+        fichiers["textes.json"] = textes
+
     try:
         meta = json.loads(fichiers["meta.json"])
         manifeste = json.loads(fichiers["manifeste.json"])
         groupes = json.loads(fichiers["groupes.json"])["groupes"]
         fragments = json.loads(fichiers["scrutins-index.json"])["fragments"]
+        ids_textes = [t["id"] for t in json.loads(textes)["textes"]] if textes is not None else []
     except (ValueError, KeyError, TypeError) as e:
         raise Refus(f"Fichier de référence illisible : {e}") from e
     if meta.get("schema") != SCHEMA or manifeste.get("schema") != SCHEMA:
@@ -83,6 +100,7 @@ def recuperer(url_publiee: str, sortie: Path) -> int:
         [f["fichier"] for f in fragments]
         + [f"scrutins/{sid}.json" for sid in manifeste["scrutins"]]
         + [f"groupes/{g['id']}.json" for g in groupes]
+        + [f"textes/{t}.json" for t in ids_textes]
     )
     for chemin in restants:
         if not CHEMIN_PERMIS.fullmatch(chemin):

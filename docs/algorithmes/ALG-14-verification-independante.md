@@ -1,5 +1,5 @@
 # ALG-14 — Vérification indépendante sur fichiers bruts tirés au hasard
-Statut : Validé    Version : 2    Date : 2026-11-18
+Statut : Validé (version 2) ; version 3 « textes » en brouillon, à valider    Date : 2026-11-29
 
 ## But
 Contrôler, sur un échantillon de scrutins tiré de façon reproductible, que chaque chiffre du fichier publié `scrutins/<id>.json` est identique à celui du fichier source officiel, **sans réutiliser le code du pipeline** (garantie 3). Un défaut commun à ALG-02, 04 ou 11 qui passerait les contrôles de cohérence interne d'ALG-05 doit être détecté ici.
@@ -81,6 +81,25 @@ Sur les six fixtures réelles et leur export : `nb_verifies = 6`, `ecarts = []`.
 3. **Contrôle global** en plus de l'échantillon : mêmes identifiants de scrutin dans l'archive et dans l'export (fichier absent ou en trop) et `meta.nombre_scrutins` égal au nombre de scrutins de l'archive.
 4. **Non couvert** : les mises au point et les dysfonctionnements, la catégorie, la position majoritaire et les corrections (valeurs dérivées par ALG-03, 06 et 08, qui ne sont pas des chiffres de la source), `groupes/`, `deputes.json`, `stats.json` (contrôlés par ALG-05, ALG-10 et les tests).
 5. **Dossier extrait** accepté comme archive (usage local et tests) ; la graine est alors dérivée des identifiants.
+
+## Version 3 (brouillon) — contrôle des textes (ALG-15)
+Orientation retenue par le responsable (2026-11-29) : contrôle de **cohérence**, sans réécrire la règle d'extraction.
+
+Entrées ajoutées : `textes.json`, `textes/<id>.json`, les lignes d'index, et la table `corrections_textes.json` (une donnée, lue par `--corrections-textes` ; aucun code du paquet `etl`). Le contrôle porte sur **tous** les scrutins et **tous** les textes, pas sur l'échantillon.
+
+« Simplifier » un titre : NFC, apostrophe droite, espaces uniques, minuscules, mention « , adopté(e)|modifié(e) par le Sénat|l'Assemblée nationale, » retirée.
+
+| # | Étape | Justification |
+|---|-------|---------------|
+| 8 | Scrutin avec `texte_id` : le libellé simplifié du texte figure dans le titre brut simplifié, et ce qui le suit n'est fait que de parenthèses et de ponctuation. Sinon, même test avec chaque `libelle_source` corrigé vers ce libellé | Détecte un rattachement au mauvais texte et un libellé tronqué, qui fusionnerait des textes |
+| 9 | Scrutin sans `texte_id` : son titre brut ne contient ni « projet de loi », ni « proposition de loi », ni « proposition de résolution » | Détecte un oubli |
+| 10 | Les textes des lignes d'index, de `textes.json` et des fichiers `textes/` sont les mêmes ; `nombre_scrutins`, `premiere_date`, `derniere_date` et la liste des scrutins sont recomptés avec les dates brutes | Détecte un agrégat faux |
+| 11 | Pour chaque texte et chaque groupe identifié, recompter depuis les fichiers bruts : `nb_scrutins`, `membres_scrutins`, pour, contre, abstentions, non-votants, sans vote enregistré, exprimés, personnes distinctes, et le nombre de scrutins par position majoritaire (la position strictement la plus fréquente parmi pour, contre, abstention ; sinon égalité, ou aucun vote exprimé) | Ce sont les chiffres affichés par texte |
+| 12 | Tout écart rejoint ceux de l'étape 6 : `echec`, publication bloquée (G06) | Même exigence que pour les scrutins |
+
+Non couvert : deux lectures d'un même texte restées séparées (intitulé différent) ; la répartition par tranches ; le compte des scrutins à groupe non identifié.
+
+Tests prévus : fixtures conformes → `ok` ; libellé tronqué, `texte_id` retiré, effectif d'un groupe modifié de 1 → un écart chacun ; correction validée → `ok`. Durée sur l'archive complète : à mesurer, car tous les fichiers bruts seront lus.
 
 ## Sources et constats
 `docs/methodology.md` (garantie 3), `docs/algorithmes/ALG-05-reconciliation.md` (question 4), `docs/algorithmes/ALG-11-export-statique.md` et `ALG-12-garde-fou-deploiement.md` (règle G06), `.agents/CONVENTIONS.md` (bibliothèque standard en priorité).
