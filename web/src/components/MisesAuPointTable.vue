@@ -29,7 +29,7 @@ function nomGroupe(m: MiseAuPoint): string {
   <section class="card mb-6 overflow-hidden">
     <div class="px-6 pt-5 pb-1.5">
       <h2 class="mb-1.5 text-base font-bold">{{ titre }}</h2>
-      <p class="mb-3 text-[13px] leading-relaxed text-ink-2">{{ intro }}</p>
+      <p class="mb-3 text-sm leading-relaxed text-ink-2">{{ intro }}</p>
     </div>
     <div
       class="overflow-x-auto"
@@ -37,9 +37,9 @@ function nomGroupe(m: MiseAuPoint): string {
       tabindex="0"
       :aria-label="titre"
     >
-      <table class="w-full min-w-[560px] text-[13px]">
+      <table class="w-full min-w-[560px] text-sm">
         <caption class="sr-only">{{ titre }}</caption>
-        <thead class="bg-surface-alt text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
+        <thead class="bg-surface-alt text-xs font-semibold tracking-wide text-ink-3 uppercase">
           <tr>
             <th
               scope="col"

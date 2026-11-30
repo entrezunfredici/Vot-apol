@@ -104,7 +104,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
   <div class="mx-auto max-w-[1120px] px-5 pt-9 pb-[72px] md:px-10">
     <RouterLink
       to="/groupes"
-      class="mb-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-2"
+      class="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2"
     >
       ← {{ L.groupes.retour }}
     </RouterLink>
@@ -132,8 +132,8 @@ function libellePosition(p: PositionMajoritaireValeur): string {
 
     <template v-else-if="groupe.donnees.value">
       <header class="mb-6">
-        <h1 class="mb-1 text-[28px] font-bold">{{ nom }}</h1>
-        <p class="text-[15px] text-ink-2">
+        <h1 class="mb-1 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ nom }}</h1>
+        <p class="text-base text-ink-2">
           {{ groupe.donnees.value.libelle ?? L.scrutin.libelleNonResolu }}
         </p>
         <p class="mt-1 text-xs text-ink-3">
@@ -176,7 +176,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
           >
             {{ L.groupes.repartitionTitre }}
           </h2>
-          <p class="mb-3 text-[13px] text-ink-2">{{ L.groupes.repartitionNote }}</p>
+          <p class="mb-3 text-sm text-ink-2">{{ L.groupes.repartitionNote }}</p>
           <ul class="grid gap-3 sm:grid-cols-5">
             <li
               v-for="p in (['pour', 'contre', 'abstention'] as const)"
@@ -191,12 +191,12 @@ function libellePosition(p: PositionMajoritaireValeur): string {
               <p class="text-xs text-ink-3">{{ L.scrutin.sur(nombre(repartition[p]), nombre(lignes.length), null) }}</p>
             </li>
             <li class="card p-4">
-              <p class="text-[13px] font-bold">{{ L.groupes.egalite }}</p>
+              <p class="text-sm font-bold">{{ L.groupes.egalite }}</p>
               <p class="mt-2 font-mono text-xl font-semibold">{{ nombre(repartition.egalite) }}</p>
               <p class="text-xs text-ink-3">{{ L.scrutin.sur(nombre(repartition.egalite), nombre(lignes.length), null) }}</p>
             </li>
             <li class="card p-4">
-              <p class="text-[13px] font-bold">{{ L.groupes.aucunVote }}</p>
+              <p class="text-sm font-bold">{{ L.groupes.aucunVote }}</p>
               <p class="mt-2 font-mono text-xl font-semibold">{{ nombre(repartition.aucun_vote_exprime) }}</p>
               <p class="text-xs text-ink-3">
                 {{ L.scrutin.sur(nombre(repartition.aucun_vote_exprime), nombre(lignes.length), null) }}
@@ -216,7 +216,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
           >
             {{ L.chronologie.titre }}
           </h2>
-          <p class="mb-3 text-[13px] text-ink-2">{{ L.chronologie.note }}</p>
+          <p class="mb-3 text-sm text-ink-2">{{ L.chronologie.note }}</p>
           <ChronologieGroupe :lignes="lignes" />
         </section>
 
@@ -227,7 +227,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
           >
             {{ L.groupes.historiqueTitre }}
           </h2>
-          <p class="mb-4 text-[13px] text-ink-2">{{ L.groupes.historiqueNote }}</p>
+          <p class="mb-4 text-sm text-ink-2">{{ L.groupes.historiqueNote }}</p>
 
           <div class="mb-4 flex flex-wrap items-end gap-4">
             <div>
@@ -282,7 +282,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
             </button>
           </div>
           <p
-            class="mb-3 text-[13px] text-ink-2"
+            class="mb-3 text-sm text-ink-2"
             aria-live="polite"
           >
             {{ L.groupes.nombreRetenu(nombre(retenues.length), nombre(lignes.length)) }}
@@ -354,7 +354,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
                     />
                     <span
                       v-else
-                      class="text-[13px] font-semibold text-ink-2"
+                      class="text-sm font-semibold text-ink-2"
                     >{{ L.scrutin.pasDePosition }}</span>
                     <div class="mt-1 text-xs text-ink-3">{{ detailPosition(l) }}</div>
                   </td>
@@ -371,7 +371,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
             v-if="retenues.length"
             class="mt-4 flex flex-wrap items-center justify-between gap-3"
           >
-            <p class="text-[13px] text-ink-2">
+            <p class="text-sm text-ink-2">
               {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
             </p>
             <PaginationListe
@@ -381,7 +381,7 @@ function libellePosition(p: PositionMajoritaireValeur): string {
             />
             <p
               v-else
-              class="text-[13px] text-ink-3"
+              class="text-sm text-ink-3"
             >
               {{ L.scrutins.finListe }}
             </p>

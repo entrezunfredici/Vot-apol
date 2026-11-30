@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T23:16:05+00:00",
+  "title": "Design System: Voteapol",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Fond de page",
+        "canonical": "light-dark(#e9f3f2, #0c1b1c)",
+        "tonalRamp": [
+          "#1d2f2d",
+          "#325350",
+          "#467b76",
+          "#5aa59e",
+          "#84b9b3",
+          "#accdca",
+          "#d0e2e0",
+          "#f0f5f4"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "light-dark(#ffffff, #142829)",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#616161",
+          "#808080",
+          "#9e9e9e",
+          "#bdbdbd",
+          "#d9d9d9",
+          "#f2f2f2"
+        ]
+      },
+      "surface-alt": {
+        "role": "neutral",
+        "displayName": "Surface douce",
+        "canonical": "light-dark(#d3e9e7, #1f3a3b)",
+        "tonalRamp": [
+          "#1c302e",
+          "#2f5552",
+          "#437f79",
+          "#55aaa2",
+          "#80bcb7",
+          "#aad0cc",
+          "#cfe3e1",
+          "#eff5f5"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Filet",
+        "canonical": "light-dark(#c4dad8, #2d4a4b)",
+        "tonalRamp": [
+          "#1f2d2c",
+          "#354f4d",
+          "#4c7672",
+          "#629d97",
+          "#89b3af",
+          "#b0cac7",
+          "#d2e0de",
+          "#f0f4f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "light-dark(#10292b, #e6f2f1)",
+        "tonalRamp": [
+          "#183234",
+          "#28585c",
+          "#38848a",
+          "#45b1ba",
+          "#75c1c7",
+          "#a3d3d7",
+          "#cbe5e7",
+          "#eef6f7"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "ink-2",
+        "canonical": "light-dark(#3f5a5c, #a9c4c4)",
+        "tonalRamp": [
+          "#212b2c",
+          "#384b4d",
+          "#506f72",
+          "#689497",
+          "#8dadaf",
+          "#b2c6c7",
+          "#d3dede",
+          "#f1f4f4"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "ink-3",
+        "canonical": "light-dark(#48666a, #9ab8b8)",
+        "tonalRamp": [
+          "#202b2c",
+          "#374b4d",
+          "#506e72",
+          "#679298",
+          "#8dabaf",
+          "#b2c5c8",
+          "#d3dddf",
+          "#f0f4f4"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Sarcelle",
+        "canonical": "light-dark(#0b5f63, #7fd0d0)",
+        "tonalRamp": [
+          "#0e3c3e",
+          "#156c70",
+          "#19a2a9",
+          "#1adce5",
+          "#56dfe6",
+          "#8fe6ea",
+          "#c1eff1",
+          "#ebf9fa"
+        ]
+      },
+      "accent-600": {
+        "role": "primary",
+        "displayName": "accent-600",
+        "canonical": "light-dark(#084a4d, #a6e0e0)",
+        "tonalRamp": [
+          "#0e3d3f",
+          "#146c70",
+          "#18a4aa",
+          "#18dee7",
+          "#55e1e7",
+          "#8fe7eb",
+          "#c0eff1",
+          "#ebf9fa"
+        ]
+      },
+      "accent-100": {
+        "role": "primary",
+        "displayName": "accent-100",
+        "canonical": "light-dark(#d3e9e7, #1f3a3b)",
+        "tonalRamp": [
+          "#1c302e",
+          "#2f5552",
+          "#437f79",
+          "#55aaa2",
+          "#80bcb7",
+          "#aad0cc",
+          "#cfe3e1",
+          "#eff5f5"
+        ]
+      },
+      "accent-50": {
+        "role": "primary",
+        "displayName": "accent-50",
+        "canonical": "light-dark(#f1f8f7, #1a3132)",
+        "tonalRamp": [
+          "#1c302d",
+          "#2f5550",
+          "#437f76",
+          "#55aa9e",
+          "#80bcb4",
+          "#aad0ca",
+          "#cfe3e0",
+          "#eff5f4"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "on-accent",
+        "canonical": "light-dark(#ffffff, #06191a)",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#616161",
+          "#808080",
+          "#9e9e9e",
+          "#bdbdbd",
+          "#d9d9d9",
+          "#f2f2f2"
+        ]
+      },
+      "pour": {
+        "role": "tertiary",
+        "displayName": "Vert pour",
+        "canonical": "light-dark(#13693d, #6bd69c)",
+        "tonalRamp": [
+          "#113b26",
+          "#1b6a41",
+          "#239f5f",
+          "#27d87d",
+          "#60dc9d",
+          "#95e4bc",
+          "#c4eed8",
+          "#ecf9f2"
+        ]
+      },
+      "pour-bg": {
+        "role": "tertiary",
+        "displayName": "pour-bg",
+        "canonical": "light-dark(#e3f2e9, #123222)",
+        "tonalRamp": [
+          "#1b3124",
+          "#2e573e",
+          "#40825a",
+          "#51ae76",
+          "#7dbf98",
+          "#a8d1b9",
+          "#cee4d7",
+          "#eff6f2"
+        ]
+      },
+      "contre": {
+        "role": "tertiary",
+        "displayName": "Rouge contre",
+        "canonical": "light-dark(#a51f15, #ff9a90)",
+        "tonalRamp": [
+          "#3e120f",
+          "#6e1c16",
+          "#a7251b",
+          "#e22b1d",
+          "#e46258",
+          "#e99791",
+          "#f0c5c1",
+          "#f9eceb"
+        ]
+      },
+      "contre-bg": {
+        "role": "tertiary",
+        "displayName": "contre-bg",
+        "canonical": "light-dark(#fbeae8, #3a1d1a)",
+        "tonalRamp": [
+          "#3c1511",
+          "#6a231a",
+          "#a02f22",
+          "#d93926",
+          "#dd6c5f",
+          "#e59d95",
+          "#eec8c3",
+          "#f9edec"
+        ]
+      },
+      "abstention": {
+        "role": "tertiary",
+        "displayName": "Gris abstention",
+        "canonical": "light-dark(#4c5563, #b6c0cc)",
+        "tonalRamp": [
+          "#22252a",
+          "#3b414a",
+          "#555e6d",
+          "#6f7c90",
+          "#929caa",
+          "#b5bbc4",
+          "#d5d8dd",
+          "#f1f2f3"
+        ]
+      },
+      "abstention-bg": {
+        "role": "tertiary",
+        "displayName": "abstention-bg",
+        "canonical": "light-dark(#ebeef1, #262f37)",
+        "tonalRamp": [
+          "#21262c",
+          "#38424c",
+          "#516171",
+          "#698096",
+          "#8e9eae",
+          "#b3bdc7",
+          "#d3d9de",
+          "#f1f2f4"
+        ]
+      },
+      "nonvotant": {
+        "role": "tertiary",
+        "displayName": "Violet non-votant",
+        "canonical": "light-dark(#70468a, #cfaae6)",
+        "tonalRamp": [
+          "#291c30",
+          "#473055",
+          "#68447e",
+          "#8956a9",
+          "#a581bb",
+          "#c1aacf",
+          "#dbcfe3",
+          "#f3eff5"
+        ]
+      },
+      "nonvotant-bg": {
+        "role": "tertiary",
+        "displayName": "nonvotant-bg",
+        "canonical": "light-dark(#f2ebf6, #2d2339)",
+        "tonalRamp": [
+          "#291b32",
+          "#482d58",
+          "#6a3f83",
+          "#8d4fb0",
+          "#a77cc0",
+          "#c3a7d2",
+          "#dccde4",
+          "#f3eff6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "headline",
+        "purpose": "Titre de page."
+      },
+      "summary": {
+        "displayName": "summary",
+        "purpose": "Phrase de résumé."
+      },
+      "secondary": {
+        "displayName": "secondary",
+        "purpose": "Métadonnées."
+      },
+      "title": {
+        "displayName": "title",
+        "purpose": "Titre de section."
+      },
+      "body": {
+        "displayName": "body",
+        "purpose": "Texte courant."
+      },
+      "data": {
+        "displayName": "data",
+        "purpose": "Effectifs comparés."
+      }
+    },
+    "motion": [
+      {
+        "name": "pulse-soft",
+        "value": "1.4s ease-in-out infinite",
+        "purpose": "Squelettes ; coupé si animation réduite."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "description": "Action principale.",
+      "html": "<button class=\"ds-btn-primary\">Rechercher</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); border-radius: 14px; font-weight: 600; font-size: 0.875rem; padding: 0.5rem 0.9rem; cursor: pointer; background: var(--color-accent, #0b5f63); border: 1px solid var(--color-accent, #0b5f63); color: var(--color-on-accent, #ffffff); } .ds-btn-primary:hover { background: var(--color-accent-600, #084a4d); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent, #0b5f63); outline-offset: 2px; }",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "description": "Actions courantes et bascules.",
+      "html": "<button class=\"ds-btn\">Réinitialiser</button>",
+      "css": ".ds-btn { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); border-radius: 14px; font-weight: 600; font-size: 0.875rem; padding: 0.5rem 0.9rem; cursor: pointer; background: var(--color-surface, #ffffff); border: 1px solid var(--color-line, #c4dad8); color: var(--color-ink, #10292b); } .ds-btn:hover { background: var(--color-surface-alt, #d3e9e7); } .ds-btn:focus-visible { outline: 2px solid var(--color-accent, #0b5f63); outline-offset: 2px; }",
+      "refersTo": "button"
+    },
+    {
+      "name": "Champ de recherche",
+      "kind": "input",
+      "description": "Le contour de focus est porté par le conteneur.",
+      "html": "<form class=\"ds-search\"><input type=\"search\" aria-label=\"Recherche\" placeholder=\"Rechercher un scrutin\"></form>",
+      "css": ".ds-search { display: flex; background: var(--color-surface, #ffffff); border: 1px solid var(--color-line, #c4dad8); border-radius: 14px; padding: 6px 8px 6px 16px; } .ds-search:focus-within { outline: 2px solid var(--color-accent, #0b5f63); outline-offset: 2px; } .ds-search input { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); flex: 1; border: 0; outline: 0; background: transparent; color: var(--color-ink, #10292b); font-size: 14px; padding: 8px 0; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "En-tête : marque et liens.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-mark\">V</span><a href=\"#\">Scrutins</a><a href=\"#\">Groupes</a></nav>",
+      "css": ".ds-nav { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); display: flex; align-items: center; gap: 24px; background: var(--color-surface, #ffffff); border-bottom: 1px solid var(--color-line, #c4dad8); padding: 12px 20px; font-size: 13px; font-weight: 600; } .ds-mark { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', sans-serif); display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 9px; background: var(--color-accent, #0b5f63); color: var(--color-on-accent, #ffffff); } .ds-nav a { color: var(--color-accent, #0b5f63); text-decoration: none; } .ds-nav a:hover { text-decoration: underline; } .ds-nav a:focus-visible { outline: 2px solid var(--color-accent, #0b5f63); outline-offset: 2px; }"
+    },
+    {
+      "name": "Étiquette",
+      "kind": "chip",
+      "description": "Résultat neutre.",
+      "html": "<span class=\"ds-tag\">Adopté</span>",
+      "css": ".ds-tag { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); display: inline-flex; border-radius: 999px; background: var(--color-surface-alt, #d3e9e7); color: var(--color-ink, #10292b); font-size: 16px; font-weight: 600; padding: 2px 14px; }",
+      "refersTo": "badge-resultat"
+    },
+    {
+      "name": "Badge de vote",
+      "kind": "chip",
+      "description": "Position de vote : icône et libellé.",
+      "html": "<span class=\"ds-vote\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"/></svg>Pour</span>",
+      "css": ".ds-vote { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; font-weight: 700; color: var(--color-pour, #13693d); font-size: 16px; }"
+    },
+    {
+      "name": "Carte",
+      "kind": "card",
+      "description": "Conteneur plat sans ombre.",
+      "html": "<div class=\"ds-card\">Contenu</div>",
+      "css": ".ds-card { font-family: var(--font-sans, 'Atkinson Hyperlegible Next', system-ui, sans-serif); background: var(--color-surface, #ffffff); color: var(--color-ink, #10292b); border-radius: 16px; padding: 16px; }",
+      "refersTo": "card"
+    },
+    {
+      "name": "Barre de répartition",
+      "kind": "custom",
+      "description": "Suffrages exprimés (valeurs fictives).",
+      "html": "<div class=\"ds-bar\" role=\"img\" aria-label=\"Exemple fictif : pour, contre, abstentions\"><i class=\"ds-p\"></i><i class=\"ds-c\"></i><i class=\"ds-a\"></i></div>",
+      "css": ".ds-bar { display: flex; height: 28px; overflow: hidden; border-radius: 16px; background: var(--color-surface-alt, #d3e9e7); } .ds-p { width: 60%; background: var(--color-pour, #13693d); } .ds-c { width: 30%; background: var(--color-contre, #a51f15); } .ds-a { width: 10%; background: var(--color-abstention, #4c5563); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le relevé de séance",
+    "overview": "Voteapol reste le compte rendu fidèle d'un vote (qui, combien, quand, avec la source), présenté pour une personne qui n'est pas spécialiste. Le ton est accueillant et factuel : une phrase dit d'abord ce qui s'est passé, les chiffres complets suivent, et des explications sont à portée de main. Rien dans la forme ne commente le résultat.\n\nCette direction a été retenue sur maquette (`maquettes/accueillant.html`) puis appliquée au site dans `web/`. En cas d'écart avec la maquette, le site et ce document font foi.",
+    "keyCharacteristics": [
+      "Accueillant, clair, factuel.",
+      "Texte grand et cibles larges, pensés pour le mobile.",
+      "Couleur sémantique réservée aux positions de vote.",
+      "Chiffres complets avec leurs dénominateurs, jamais masqués.",
+      "Thème clair et thème sombre, avec bouton de bascule.",
+      "Relief plat : la séparation vient des fonds."
+    ],
+    "rules": [
+      {
+        "name": "La règle des couleurs de vote",
+        "body": "Vert, rouge, gris abstention et violet désignent une position de vote, rien d'autre.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle du résultat neutre",
+        "body": "« Adopté » et « Rejeté » restent neutres : un résultat n'est pas un vote.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle des groupes sans couleur",
+        "body": "Aucun groupe politique n'a de teinte propre.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle des chiffres alignés",
+        "body": "Les effectifs qui se comparent utilisent les chiffres tabulaires de la même famille.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle des fonds d'abord",
+        "body": "On sépare avec un fond ou un filet, pas avec une ombre.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** accompagner chaque couleur de vote d'un libellé et d'une icône ou d'un titre.",
+      "**Do** afficher les effectifs avec leur dénominateur.",
+      "**Do** garder les non-votants et les sans vote enregistré visibles.",
+      "**Do** vérifier chaque écran en thème clair et en thème sombre.",
+      "**Do** viser WCAG 2.2 AA et des cibles d'au moins 44px."
+    ],
+    "donts": [
+      "**Don't** donner une couleur à un groupe politique.",
+      "**Don't** colorer en vert ou en rouge un résultat « Adopté » ou « Rejeté ».",
+      "**Don't** employer les couleurs de vote pour un succès, une erreur ou une décoration.",
+      "**Don't** écrire une aide ou un résumé qui interprète une intention politique."
+    ]
+  }
+}

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette B — accessible et accueillant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<style>
+  :root { color-scheme: light dark;
+    --fond:light-dark(#e9f3f2,#0c1b1c); --carte:light-dark(#ffffff,#142829); --encre:light-dark(#10292b,#e6f2f1);
+    --encre2:light-dark(#3f5a5c,#a9c4c4); --sarcelle:light-dark(#0b5f63,#7fd0d0); --sarcelle2:light-dark(#084a4d,#a6e0e0);
+    --sur-sarcelle:light-dark(#ffffff,#06191a); --douce:light-dark(#d3e9e7,#1f3a3b); --filet:light-dark(#c4dad8,#2d4a4b);
+    --pour:light-dark(#13693d,#6bd69c); --contre:light-dark(#a51f15,#ff9a90); --abst:light-dark(#4c5563,#b6c0cc); }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--encre); font:18px/1.6 'Atkinson Hyperlegible Next', system-ui, sans-serif; }
+  ::selection { background:var(--sarcelle); color:var(--sur-sarcelle); }
+  a { color:var(--sarcelle); text-underline-offset:4px; }
+  :focus-visible { outline:3px solid var(--sarcelle); outline-offset:3px; }
+  .page { max-width:760px; margin:0 auto; padding:0 16px; }
+  .fictif { max-width:none; margin:0; padding:6px 16px; background:#10292b; color:#fff; font-size:14px; text-align:center; }
+  header { background:var(--carte); }
+  header .page { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding-top:12px; padding-bottom:12px; }
+  .marque { display:flex; align-items:center; gap:10px; font-weight:800; font-size:22px; color:var(--encre); text-decoration:none; }
+  .marque svg { color:var(--sarcelle); }
+  nav { display:flex; gap:6px; }
+  header .theme { margin-left:auto; }
+  nav a { min-height:48px; display:flex; align-items:center; padding:0 14px; border-radius:999px; font-weight:600; text-decoration:none; }
+  nav a[aria-current] { background:var(--douce); color:var(--sarcelle2); }
+  nav a:hover { background:var(--douce); }
+  h1 { font-size:34px; line-height:1.18; letter-spacing:-.02em; margin:40px 0 12px; text-wrap:balance; }
+  h2 { font-size:24px; line-height:1.25; margin:44px 0 12px; text-wrap:balance; }
+  p { max-width:66ch; margin:0 0 14px; }
+  .gris { color:var(--encre2); }
+  label { display:block; font-weight:600; margin:24px 0 8px; }
+  form > div { display:flex; flex-wrap:wrap; gap:10px; }
+  input { flex:1 1 240px; min-width:0; font:inherit; min-height:56px; padding:0 18px; border:2px solid var(--sarcelle); border-radius:14px; background:var(--carte); color:var(--encre); caret-color:var(--sarcelle); }
+  input::placeholder { color:var(--encre2); }
+  button { font:600 18px 'Atkinson Hyperlegible Next', sans-serif; min-height:56px; padding:0 26px; border:0; border-radius:14px; background:var(--sarcelle); color:var(--sur-sarcelle); cursor:pointer; }
+  button:hover { background:var(--sarcelle2); }
+  .liste { list-style:none; padding:0; margin:0; display:grid; gap:14px; }
+  .liste a { display:block; padding:20px 22px; background:var(--carte); border:2px solid transparent; border-radius:20px; color:var(--encre); text-decoration:none; }
+  .liste a:hover { border-color:var(--sarcelle); }
+  .liste strong { display:block; font-weight:600; font-size:19px; line-height:1.4; margin-bottom:10px; }
+  .meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:16px; color:var(--encre2); }
+  .pastille { padding:2px 14px; border-radius:999px; background:var(--douce); color:var(--encre); font-weight:600; }
+  .resume { background:var(--carte); border-radius:24px; padding:24px 22px; }
+  .resume .phrase { font-size:23px; line-height:1.45; }
+  .barre { display:flex; height:28px; gap:3px; border-radius:999px; overflow:hidden; margin:18px 0 14px; }
+  .barre .pour { background:var(--pour); } .barre .contre { background:var(--contre); } .barre .abst { background:var(--abst); }
+  .legende { display:flex; flex-wrap:wrap; gap:8px 24px; margin:0; padding:0; list-style:none; }
+  .pos { display:inline-flex; align-items:center; gap:8px; font-weight:600; }
+  .pos.pour { color:var(--pour); } .pos.contre { color:var(--contre); } .pos.abst { color:var(--abst); }
+  .groupe { background:var(--carte); border-radius:16px; margin-bottom:8px; padding:12px 16px; }
+  .groupe h3 { margin:0; font-size:18px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; }
+  .groupe .barre { height:10px; margin:8px 0 6px; }
+  .groupe p { margin:0; font-size:15px; line-height:1.5; color:var(--encre2); }
+  .groupe p span { display:inline-block; margin-right:12px; white-space:nowrap; }
+  .barre-outils { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:32px 0 12px; }
+  .barre-outils h2 { margin:0; }
+  .bascule { display:flex; gap:4px; padding:4px; background:var(--douce); border-radius:999px; }
+  .bascule button, .theme { width:auto; min-height:44px; padding:0 16px; border-radius:999px; font-size:16px; background:transparent; color:var(--sarcelle2); }
+  .bascule button:hover, .theme:hover { background:var(--douce); }
+  .bascule button[aria-pressed="true"] { background:var(--sarcelle); color:var(--sur-sarcelle); }
+  .theme { display:inline-flex; align-items:center; gap:8px; border:2px solid var(--filet); }
+  .tableau { overflow-x:auto; background:var(--carte); border-radius:16px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; }
+  th, td { padding:10px 8px; border-bottom:1px solid var(--filet); text-align:right; white-space:nowrap; }
+  th:first-child { text-align:left; position:sticky; left:0; background:var(--carte); padding-left:14px; }
+  thead th { font-size:14px; color:var(--encre2); }
+  tbody tr:last-child > * { border-bottom:0; }
+  details { margin-top:8px; font-size:16px; }
+  summary { cursor:pointer; color:var(--sarcelle); font-weight:600; min-height:44px; display:flex; align-items:center; gap:8px; }
+  summary::before { content:''; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); }
+  details[open] summary::before { transform:rotate(45deg); }
+  .aide { background:var(--douce); border-radius:16px; padding:4px 18px; margin-bottom:10px; }
+  .aide p { padding-bottom:6px; }
+  .officiel { display:inline-flex; align-items:center; min-height:56px; margin-top:20px; font-weight:600; }
+  footer { margin-top:48px; padding:20px 0 40px; font-size:16px; color:var(--encre2); }
+  @media (max-width:560px) { h1 { font-size:25px; margin-top:20px; } form button { width:100%; } nav { flex-basis:100%; }
+    .resume { padding:16px; } .resume .phrase { font-size:19px; margin-bottom:0; }
+    .resume .barre { margin:12px 0 10px; height:20px; } .legende { gap:2px 16px; font-size:16px; }
+    .barre-outils { margin-top:20px; } }
+</style>
+<script>
+  // Appliqué avant l'affichage pour éviter un flash. Sans choix, le thème du système s'applique.
+  try { const t = localStorage.getItem('voteapol-maquette-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<p class="fictif">Maquette B · toutes les données sont fictives</p>
+<header>
+  <div class="page">
+    <a class="marque" href="#accueil">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="7"/><path d="m11 16 4 4 7-8"/></svg>
+      Voteapol
+    </a>
+    <button type="button" class="theme" id="theme"></button>
+    <nav aria-label="Principale"><a href="#accueil">Accueil</a><a href="#scrutin">Un scrutin</a></nav>
+  </div>
+</header>
+
+<main class="page">
+  <section data-vue="accueil">
+    <h1>Comment les députés ont-ils voté ?</h1>
+    <p>Retrouvez un vote de l’Assemblée nationale et voyez ce que chaque groupe a choisi.</p>
+    <form role="search" onsubmit="return false">
+      <label for="q">De quel sujet avez-vous entendu parler ?</label>
+      <div>
+        <input id="q" type="search" placeholder="Par exemple : transports">
+        <button>Chercher</button>
+      </div>
+    </form>
+    <h2>Les votes les plus récents</h2>
+    <ul class="liste" id="liste"></ul>
+    <h2>Pour bien lire un vote</h2>
+    <div class="aide"><details><summary>Qu’est-ce qu’un scrutin public ?</summary><p>Un vote dont la position de chaque député est enregistrée. Les votes à main levée n’y figurent pas.</p></details></div>
+    <div class="aide"><details><summary>Voter contre un amendement, qu’est-ce que cela veut dire ?</summary><p>Seulement le refus de cette modification précise, pas une position sur le sujet en général.</p></details></div>
+  </section>
+
+  <section data-vue="scrutin" hidden>
+    <h1 id="titre"></h1>
+    <p class="gris" id="infos"></p>
+    <div class="resume">
+      <p class="phrase" id="phrase"></p>
+      <div id="barre"></div>
+      <ul class="legende" id="legende"></ul>
+      <p class="gris" id="denominateur" style="margin:16px 0 0;font-size:16px"></p>
+    </div>
+    <div class="aide" style="margin-top:12px"><details><summary>Abstention, non-votant, sans vote : quelle différence ?</summary>
+      <p>S’abstenir, c’est voter sans choisir pour ou contre. Un non-votant ne prend pas part au vote, par exemple parce qu’il préside la séance. « Sans vote enregistré » signifie qu’aucune position n’apparaît : ce n’est pas une abstention.</p></details></div>
+    <div class="barre-outils">
+      <h2>Ce qu’a voté chaque groupe</h2>
+      <div class="bascule" role="group" aria-label="Affichage des groupes">
+        <button type="button" data-mode="cartes" aria-pressed="true">Cartes</button>
+        <button type="button" data-mode="tableau" aria-pressed="false">Tableau</button>
+      </div>
+    </div>
+    <div id="groupes"></div>
+    <div class="tableau" id="tableau" tabindex="0" role="region" aria-label="Tableau des votes par groupe" hidden></div>
+    <a class="officiel" href="#scrutin">Vérifier sur le site de l’Assemblée nationale (lien fictif)</a>
+  </section>
+
+  <footer>Données de démonstration. Voteapol décrit les votes, sans les noter ni les classer.</footer>
+</main>
+
+<script src="donnees.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $('liste').innerHTML = SCRUTINS.map((s) => `<li><a href="#scrutin"><strong>${s.titre}</strong>
+    <span class="meta"><span class="pastille">${s.resultat}</span><span>${s.date}</span><span>${s.nature}</span></span></a></li>`).join('');
+  const s = SCRUTINS[0];
+  $('titre').textContent = s.titre;
+  $('infos').textContent = `${s.date} · ${s.nature} · scrutin n° ${s.n}`;
+  $('phrase').innerHTML = `<strong>${s.resultat}.</strong> ${TOTAL.pour} députés ont voté pour, ${TOTAL.contre} contre et ${TOTAL.abst} se sont abstenus.`;
+  $('barre').innerHTML = barre(TOTAL);
+  $('legende').innerHTML = ['pour', 'contre', 'abst'].map((k) => `<li class="pos ${k}">${icone(k)}${NOMS[k]} : ${TOTAL[k]} sur ${TOTAL.exprimes}</li>`).join('');
+  $('denominateur').textContent = `${TOTAL.exprimes} suffrages exprimés sur ${TOTAL.membres} députés. Non-votants : ${TOTAL.nv}. Sans vote enregistré : ${TOTAL.sans}.`;
+  $('groupes').innerHTML = GROUPES.map((g) => {
+    const p = position(g);
+    return `<article class="groupe"><h3><span>${g.nom}</span>
+      ${p ? `<span class="pos ${p}">${icone(p)}${NOMS[p]} : ${g[p]} sur ${g.exprimes}</span>` : '<span>Pas de position majoritaire</span>'}</h3>
+      ${barre(g)}
+      <p><span>Pour ${g.pour}</span><span>Contre ${g.contre}</span><span>Abstentions ${g.abst}</span><span>Non-votants ${g.nv}</span><span>Sans vote ${g.sans}</span><span>${g.membres} membres</span></p></article>`;
+  }).join('');
+  $('tableau').innerHTML = `<table><thead><tr><th scope="col">Groupe</th><th scope="col">Majorité</th><th scope="col">Pour</th><th scope="col">Contre</th><th scope="col">Abst.</th><th scope="col">Non-votants</th><th scope="col">Sans vote</th><th scope="col">Membres</th></tr></thead><tbody>${GROUPES.map((g) => {
+    const p = position(g);
+    return `<tr><th scope="row">${g.nom}</th><td>${p ? `<span class="pos ${p}">${icone(p)}${NOMS[p]}</span>` : 'Aucune'}</td><td>${g.pour}</td><td>${g.contre}</td><td>${g.abst}</td><td>${g.nv}</td><td>${g.sans}</td><td>${g.membres}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  const boutons = document.querySelectorAll('[data-mode]');
+  boutons.forEach((b) => b.addEventListener('click', () => {
+    boutons.forEach((x) => x.setAttribute('aria-pressed', x === b));
+    $('groupes').hidden = b.dataset.mode !== 'cartes';
+    $('tableau').hidden = b.dataset.mode !== 'tableau';
+  }));
+
+  const systeme = matchMedia('(prefers-color-scheme: dark)');
+  const sombre = () => (document.documentElement.dataset.theme || (systeme.matches ? 'dark' : 'light')) === 'dark';
+  const SOLEIL = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>';
+  const LUNE = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  function etiqueter() {
+    $('theme').innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sombre() ? SOLEIL : LUNE}</svg>${sombre() ? 'Mode clair' : 'Mode sombre'}`;
+  }
+  $('theme').addEventListener('click', () => {
+    const t = sombre() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('voteapol-maquette-theme', t); } catch {}
+    etiqueter();
+  });
+  systeme.addEventListener('change', etiqueter);
+  etiqueter();
+
+  function courant() {
+    document.querySelectorAll('nav a').forEach((a) =>
+      a.getAttribute('href') === (location.hash || '#accueil') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  }
+  addEventListener('hashchange', courant);
+  naviguer();
+  courant();
+</script>
+</body>
+</html>

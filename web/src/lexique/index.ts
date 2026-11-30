@@ -20,6 +20,8 @@ export const L = {
     allerAuContenu: 'Aller au contenu',
     modeSombre: 'Passer en mode sombre',
     modeClair: 'Passer en mode clair',
+    themeSombre: 'Mode sombre',
+    themeClair: 'Mode clair',
   },
   seo: {
     titreAccueil: 'Voteapol — Comment votent les groupes à l’Assemblée nationale',
@@ -110,11 +112,11 @@ export const L = {
     indetermine: 'Non déterminé',
   },
   accueil: {
-    badge: 'Données officielles de l’Assemblée nationale, code ouvert',
-    titre: 'Comprenez ce que votent vos représentants.',
+    titre: 'Comment les députés ont-ils voté ?',
     intro:
-      'Explorez les scrutins publics de l’Assemblée nationale, voyez comment chaque groupe politique a voté et remontez à la source officielle.',
-    recherchePlaceholder: 'Rechercher un scrutin par titre ou par numéro…',
+      'Retrouvez un vote de l’Assemblée nationale, voyez ce que chaque groupe a choisi et vérifiez à la source officielle.',
+    question: 'De quel sujet avez-vous entendu parler ?',
+    recherchePlaceholder: 'Un mot du titre ou un numéro',
     rechercher: 'Rechercher',
     kpiScrutins: 'Scrutins enregistrés',
     kpiScrutinsSous: 'Scrutins publics de la XVIIᵉ législature',
@@ -124,7 +126,21 @@ export const L = {
     kpiPeriodeSous: 'Du premier au dernier scrutin',
     kpiSynchro: 'Dernière synchronisation',
     kpiSynchroSous: (heure: string) => `à ${heure} · mise à jour automatique quotidienne`,
-    derniers: 'Derniers scrutins',
+    derniers: 'Les votes les plus récents',
+    aidesTitre: 'Pour bien lire un vote',
+    aides: [
+      {
+        question: 'Qu’est-ce qu’un scrutin public ?',
+        reponse:
+          'Un vote dont la position de chaque député est enregistrée. Les votes à main levée n’y figurent pas.',
+      },
+      {
+        question: 'Voter contre un amendement, qu’est-ce que cela veut dire ?',
+        reponse:
+          'Seulement le refus de cette modification précise, pas une position sur le sujet en général.',
+      },
+    ],
+    chiffresTitre: 'Les données en chiffres',
     voirTous: 'Voir tous les scrutins',
     avertissementTitre: 'À savoir avant de lire les chiffres',
     avertissement:
@@ -208,12 +224,28 @@ export const L = {
       'Un non-votant n’est pas compté comme une abstention. Le nombre de non-votants est celui publié par l’Assemblée nationale.',
     parmiNonVotants: 'Parmi les non-votants :',
     sansVoteTitre: 'Sans vote enregistré',
+    resume: (pour: number, contre: number, abstentions: number) => {
+      const n = (v: number) => v.toLocaleString('fr-FR')
+      const fin = abstentions === 0 ? 'aucun ne s’est abstenu' : `${n(abstentions)} ${abstentions > 1 ? 'se sont abstenus' : 's’est abstenu'}`
+      return `${n(pour)} député${pour > 1 ? 's ont' : ' a'} voté pour, ${n(contre)} contre et ${fin}.`
+    },
+    resumeCensure: (pour: number) =>
+      `${pour.toLocaleString('fr-FR')} député${pour > 1 ? 's ont' : ' a'} voté la motion de censure. Pour ce type de vote, seuls les votes favorables sont recensés.`,
+    differenceQuestion: 'Abstention, non-votant, sans vote : quelle différence ?',
+    differenceReponse:
+      'S’abstenir, c’est voter sans choisir pour ou contre. Un non-votant ne prend pas part au vote, par exemple parce qu’il préside la séance. « Sans vote enregistré » signifie qu’aucune position n’apparaît : ce n’est pas une abstention.',
+    affichage: 'Affichage des groupes',
+    cartes: 'Cartes',
+    tableau: 'Tableau',
+    colMajorite: 'Majorité',
+    colMembres: 'Membres',
+    membres: (n: string) => `${n} membres`,
     sansVote: (n: string) =>
       `${n} membres de groupes n’ont aucun vote enregistré (effectif du groupe moins les positions et non-votants publiés). La source ne dit pas pourquoi : ce n’est pas une abstention.`,
     sansVoteIndisponible:
       'Non calculable : au moins un groupe n’est pas identifié dans la source de ce scrutin.',
     groupesTitre: 'Positions par groupe politique',
-    groupesNote: 'Groupes classés par effectif · ouvrez un groupe pour voir le vote de ses députés',
+    groupesNote: 'Groupes classés par effectif · dans les cartes, ouvrez un groupe pour voir le vote de ses députés',
     definition:
       'La position majoritaire d’un groupe est la position la plus fréquente parmi ses positions exprimées (pour, contre, abstention). Les non-votants ne sont pas comptés. En cas d’égalité ou sans vote exprimé, aucune position majoritaire n’est affichée.',
     exprimesSur: (e: string, membres: string) => `${e} exprimés sur ${membres} membres`,

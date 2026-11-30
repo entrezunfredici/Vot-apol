@@ -14,7 +14,7 @@ const texte = computed(() => props.label ?? L.positions[props.type])
 <template>
   <span
     class="inline-flex items-center gap-1.5 rounded-full font-bold whitespace-nowrap"
-    :class="[STYLES_VOTE[type].badge, compact ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-[13px]']"
+    :class="[STYLES_VOTE[type].badge, compact ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-sm']"
   >
     <svg
       width="13"

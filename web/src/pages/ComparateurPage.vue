@@ -131,8 +131,8 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
 <template>
   <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
-      <h1 class="mb-1.5 text-[28px] font-bold">{{ L.comparateur.titre }}</h1>
-      <p class="max-w-3xl text-[15px] text-ink-2">{{ L.comparateur.chapeau }}</p>
+      <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.comparateur.titre }}</h1>
+      <p class="max-w-3xl text-base text-ink-2">{{ L.comparateur.chapeau }}</p>
     </div>
 
     <ErrorPanel
@@ -147,7 +147,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
     <template v-else>
       <fieldset class="card mb-6 p-5">
         <legend class="px-1 text-sm font-bold">{{ L.comparateur.choix }}</legend>
-        <p class="mb-3 text-[13px] text-ink-2">{{ L.comparateur.choixAide }}</p>
+        <p class="mb-3 text-sm text-ink-2">{{ L.comparateur.choixAide }}</p>
         <div class="flex flex-wrap gap-x-5 gap-y-2">
           <label
             v-for="g in groupes.values()"
@@ -199,17 +199,17 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
           >
             {{ L.comparateur.resumeTitre }}
           </h2>
-          <p class="mb-1 text-[14px] text-ink-2">
+          <p class="mb-1 text-base text-ink-2">
             {{ choisis.map(nomDe).join(' · ') }} — {{ L.comparateur.communs(nombre(comparees.length)) }}
           </p>
-          <p class="mb-3 text-[13px] text-ink-3">{{ L.comparateur.resumeNote }}</p>
+          <p class="mb-3 text-sm text-ink-3">{{ L.comparateur.resumeNote }}</p>
           <ul class="grid gap-3 sm:grid-cols-3">
             <li
               v-for="t in TYPES"
               :key="t"
               class="card p-4"
             >
-              <p class="text-[13px] font-bold">{{ LIBELLES_TYPE[t] }}</p>
+              <p class="text-sm font-bold">{{ LIBELLES_TYPE[t] }}</p>
               <p class="mt-2 font-mono text-xl font-semibold">{{ nombre(compte[t]) }}</p>
               <p class="text-xs text-ink-3">{{ L.comparateur.sur(nombre(compte[t]), nombre(comparees.length)) }}</p>
             </li>
@@ -232,7 +232,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
           >
             {{ L.textes.modeTexte }}
           </h2>
-          <p class="mb-3 text-[13px] text-ink-3">{{ L.textes.note }} {{ L.textes.ordre }}</p>
+          <p class="mb-3 text-sm text-ink-3">{{ L.textes.note }} {{ L.textes.ordre }}</p>
           <SkeletonRows
             v-if="!groupesParTexte"
             :lignes="4"
@@ -303,7 +303,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
               v-if="pageTextes.pages > 1"
               class="mt-4 flex flex-wrap items-center justify-between gap-2.5"
             >
-              <p class="text-[13px] text-ink-2">
+              <p class="text-sm text-ink-2">
                 {{ L.scrutins.affichage(nombre(pageTextes.de), nombre(pageTextes.a), nombre(pageTextes.total)) }}
               </p>
               <PaginationListe
@@ -346,7 +346,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
             </select>
           </div>
           <p
-            class="mb-3 text-[13px] text-ink-2"
+            class="mb-3 text-sm text-ink-2"
             aria-live="polite"
           >
             {{ L.comparateur.retenus(nombre(retenues.length), nombre(comparees.length)) }}
@@ -373,7 +373,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
               </div>
               <RouterLink
                 :to="`/scrutins/${c.scrutin_id}`"
-                class="mb-3 block text-[15px] leading-snug font-semibold text-ink"
+                class="mb-3 block text-base leading-snug font-semibold text-ink"
               >
                 {{ titres?.get(c.scrutin_id) ? titreAffiche(titres.get(c.scrutin_id)!.titre) : `${L.scrutins.numero} ${c.numero}` }}
               </RouterLink>
@@ -381,7 +381,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
                 <li
                   v-for="(ligne, i) in c.lignes"
                   :key="choisis[i]"
-                  class="text-[13px]"
+                  class="text-sm"
                 >
                   <p class="mb-1 font-semibold text-ink-2">{{ nomDe(choisis[i]) }}</p>
                   <VoteBadge
@@ -410,7 +410,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
             v-if="retenues.length"
             class="mt-4 flex flex-wrap items-center justify-between gap-3"
           >
-            <p class="text-[13px] text-ink-2">
+            <p class="text-sm text-ink-2">
               {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
             </p>
             <PaginationListe
@@ -420,7 +420,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
             />
             <p
               v-else
-              class="text-[13px] text-ink-3"
+              class="text-sm text-ink-3"
             >
               {{ L.scrutins.finListe }}
             </p>

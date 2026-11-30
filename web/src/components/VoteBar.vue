@@ -7,7 +7,7 @@ import { STYLES_VOTE } from './voteStyles'
 // Barre de répartition des suffrages exprimés : les largeurs sont proportionnelles aux effectifs
 // (axe honnête, de 0 à 100 % des exprimés) ; les effectifs exacts sont dans le texte alternatif et
 // dans la légende de l'appelant.
-const props = defineProps<{ pour: number; contre: number; abstentions: number }>()
+const props = defineProps<{ pour: number; contre: number; abstentions: number; fine?: boolean }>()
 
 const exprimes = computed(() => props.pour + props.contre + props.abstentions)
 const segments = computed(() =>
@@ -29,7 +29,8 @@ const alternatif = computed(
 <template>
   <div
     v-if="exprimes > 0"
-    class="flex h-7 overflow-hidden rounded-lg bg-surface-alt"
+    class="flex gap-[3px] overflow-hidden rounded-full bg-surface-alt"
+    :class="fine ? 'h-2.5' : 'h-5 md:h-7'"
     role="img"
     :aria-label="alternatif"
   >
