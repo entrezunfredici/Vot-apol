@@ -103,14 +103,14 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
 
     <template v-else-if="texte">
       <div class="mb-6">
-        <h1 class="mb-2 text-[22px] leading-snug font-bold">{{ texte.entree.libelle }}</h1>
-        <p class="text-[14px] text-ink-2">
+        <h1 class="mb-2 text-[22px] leading-snug font-extrabold tracking-tight md:text-[28px]">{{ texte.entree.libelle }}</h1>
+        <p class="text-base text-ink-2">
           {{ L.textes.scrutins(nombre(texte.entree.nombre_scrutins)) }} ·
           {{ L.textes.periode(dateCourte(texte.entree.premiere_date), dateCourte(texte.entree.derniere_date)) }}
         </p>
         <ul
           v-if="themesDuTexte.length"
-          class="mt-2 flex flex-col gap-1 text-[13px]"
+          class="mt-2 flex flex-col gap-1 text-sm"
           :aria-label="L.themes.titre"
         >
           <li
@@ -121,7 +121,7 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
             <span class="text-ink-3"> · {{ L.themes.origines[t.origine] }}<template v-if="t.motif"> : {{ t.motif }}</template></span>
           </li>
         </ul>
-        <p class="mt-1 text-[13px] text-ink-3">{{ L.textes.note }}</p>
+        <p class="mt-1 text-sm text-ink-3">{{ L.textes.note }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <RouterLink
             :to="{ path: '/scrutins', query: { texte: id } }"
@@ -148,7 +148,7 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
         >
           {{ L.textes.groupes }}
         </h2>
-        <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.positionsNote }} {{ L.stats.ordre }}</p>
+        <p class="mb-3 text-sm text-ink-2">{{ L.stats.positionsNote }} {{ L.stats.ordre }}</p>
         <div
           class="card overflow-x-auto"
           role="group"
@@ -206,7 +206,7 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
         >
           {{ L.textes.liste }}
         </h2>
-        <div class="card px-6 py-2">
+        <div class="grid gap-3">
           <ScrutinRow
             v-for="s in page.items"
             :key="s.id"
@@ -217,7 +217,7 @@ const page = computed(() => paginer(texte.value?.lignes ?? [], numero.value, TAI
           v-if="page.pages > 1"
           class="mt-4 flex flex-wrap items-center justify-between gap-2.5"
         >
-          <p class="text-[13px] text-ink-2">
+          <p class="text-sm text-ink-2">
             {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
           </p>
           <PaginationListe

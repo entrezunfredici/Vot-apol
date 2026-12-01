@@ -98,9 +98,9 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
 <template>
   <div class="mx-auto max-w-[1360px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
-      <h1 class="mb-1.5 text-[28px] font-bold">{{ L.stats.titre }}</h1>
-      <p class="max-w-3xl text-[15px] text-ink-2">{{ L.stats.chapeau }}</p>
-      <p class="mt-1 max-w-3xl text-[13px] text-ink-3">{{ L.stats.avertissement }}</p>
+      <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.stats.titre }}</h1>
+      <p class="max-w-3xl text-base text-ink-2">{{ L.stats.chapeau }}</p>
+      <p class="mt-1 max-w-3xl text-sm text-ink-3">{{ L.stats.avertissement }}</p>
     </div>
 
     <SkeletonRows
@@ -139,7 +139,7 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
         />
         <p
           v-else
-          class="mb-4 text-[13px] text-ink-3"
+          class="mb-4 text-sm text-ink-3"
         >
           {{ L.stats.nombreRetenu(nombre(choisie.nombre_scrutins)) }} · {{ L.textes.note }}
         </p>
@@ -169,7 +169,7 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
           </select>
         </div>
         <p
-          class="text-[13px] text-ink-2"
+          class="text-sm text-ink-2"
           aria-live="polite"
         >
           {{ L.stats.nombreRetenu(nombre(choisie.nombre_scrutins)) }}
@@ -194,7 +194,7 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
             >
               {{ L.stats.effectifsTitre }}
             </h2>
-            <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.effectifsNote }} {{ L.stats.ordre }}</p>
+            <p class="mb-3 text-sm text-ink-2">{{ L.stats.effectifsNote }} {{ L.stats.ordre }}</p>
             <div
               class="card overflow-x-auto"
               role="group"
@@ -302,7 +302,7 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
             >
               {{ L.stats.positionsTitre }}
             </h2>
-            <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.positionsNote }}</p>
+            <p class="mb-3 text-sm text-ink-2">{{ L.stats.positionsNote }}</p>
             <div
               class="card overflow-x-auto"
               role="group"
@@ -390,7 +390,7 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
             >
               {{ L.stats.partTitre }}
             </h2>
-            <p class="mb-3 text-[13px] text-ink-2">{{ L.stats.partNote }}</p>
+            <p class="mb-3 text-sm text-ink-2">{{ L.stats.partNote }}</p>
             <div
               class="card overflow-x-auto"
               role="group"

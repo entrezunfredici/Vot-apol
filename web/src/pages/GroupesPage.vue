@@ -26,14 +26,14 @@ function nomDe(g: { sigle: string | null; libelle: string | null; id: string }):
 <template>
   <div class="mx-auto max-w-[1360px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
-      <h1 class="mb-1.5 text-[28px] font-bold">{{ L.groupes.titre }}</h1>
+      <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.groupes.titre }}</h1>
       <p
         v-if="liste.length"
-        class="text-[15px] text-ink-2"
+        class="text-base text-ink-2"
       >
         {{ L.groupes.chapeau(nombre(liste.length)) }}
       </p>
-      <p class="mt-1 text-[13px] text-ink-3">{{ L.groupes.ordre }} {{ L.groupes.definition }}</p>
+      <p class="mt-1 text-sm text-ink-3">{{ L.groupes.ordre }} {{ L.groupes.definition }}</p>
     </div>
 
     <SkeletonRows
@@ -59,7 +59,7 @@ function nomDe(g: { sigle: string | null; libelle: string | null; id: string }):
         class="card flex flex-col p-5"
       >
         <div class="mb-1 flex items-baseline justify-between gap-3">
-          <h2 class="text-lg font-bold">{{ nomDe(g) }}</h2>
+          <h2 class="text-lg font-extrabold">{{ nomDe(g) }}</h2>
           <span class="font-mono text-xs text-ink-3">{{ g.id }}</span>
         </div>
         <p
@@ -74,7 +74,7 @@ function nomDe(g: { sigle: string | null; libelle: string | null; id: string }):
         >
           {{ L.scrutin.libelleNonResolu }}
         </p>
-        <dl class="mt-auto space-y-1 text-[13px] text-ink-2">
+        <dl class="mt-auto space-y-1 text-sm text-ink-2">
           <div>
             <dt class="sr-only">{{ L.groupes.kpiScrutins }}</dt>
             <dd>{{ L.groupes.scrutinsIdentifie(nombre(g.nombre_scrutins)) }}</dd>

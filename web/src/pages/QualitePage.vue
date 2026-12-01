@@ -21,8 +21,8 @@ function valeur(v: number | string | null): string {
 <template>
   <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
-      <h1 class="mb-1.5 text-[28px] font-bold">{{ L.qualite.titre }}</h1>
-      <p class="max-w-3xl text-[15px] text-ink-2">{{ L.qualite.chapeau }}</p>
+      <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.qualite.titre }}</h1>
+      <p class="max-w-3xl text-base text-ink-2">{{ L.qualite.chapeau }}</p>
     </div>
 
     <SkeletonRows
@@ -43,7 +43,7 @@ function valeur(v: number | string | null): string {
         />
         <div class="card px-6 py-5">
           <div class="mb-2.5 text-xs font-semibold tracking-wider text-ink-3 uppercase">{{ L.qualite.archive }}</div>
-          <div class="font-mono text-[13px] break-all">{{ q.archive_sha256 }}</div>
+          <div class="font-mono text-sm break-all">{{ q.archive_sha256 }}</div>
         </div>
       </div>
 
@@ -57,7 +57,7 @@ function valeur(v: number | string | null): string {
         >
           {{ L.qualite.statutTitre }}
         </h2>
-        <p class="mb-4 text-[14px] text-ink-2">
+        <p class="mb-4 text-base text-ink-2">
           {{
             q.statut_reconciliation === 'ok'
               ? L.qualite.statutOk
@@ -140,8 +140,8 @@ function valeur(v: number | string | null): string {
         >
           {{ L.qualite.classificationTitre }}
         </h2>
-        <p class="mb-2 text-[13px] text-ink-2">{{ L.qualite.classificationNote }}</p>
-        <ul class="space-y-1 text-[14px]">
+        <p class="mb-2 text-sm text-ink-2">{{ L.qualite.classificationNote }}</p>
+        <ul class="space-y-1 text-base">
           <li>{{ L.qualite.aVerifier(nombre(q.classification.a_verifier), nombre(q.nombre_scrutins)) }}</li>
           <li>{{ L.qualite.indetermine(nombre(q.classification.indetermine)) }}</li>
         </ul>
@@ -157,11 +157,11 @@ function valeur(v: number | string | null): string {
         >
           {{ L.qualite.nomsTitre }}
         </h2>
-        <ul class="mb-2 space-y-1 text-[14px]">
+        <ul class="mb-2 space-y-1 text-base">
           <li>{{ L.qualite.nomsGroupes(nombre(q.noms_non_resolus.groupes)) }}</li>
           <li>{{ L.qualite.nomsDeputes(nombre(q.noms_non_resolus.deputes)) }}</li>
         </ul>
-        <p class="text-[13px] text-ink-2">{{ L.qualite.nomsNote }}</p>
+        <p class="text-sm text-ink-2">{{ L.qualite.nomsNote }}</p>
       </section>
 
       <section
@@ -176,12 +176,12 @@ function valeur(v: number | string | null): string {
         </h2>
         <p
           v-if="!mods"
-          class="text-[14px] text-ink-2"
+          class="text-base text-ink-2"
         >
           {{ L.qualite.modificationsAucune }}
         </p>
         <template v-else>
-          <ul class="mb-2 space-y-1 text-[14px]">
+          <ul class="mb-2 space-y-1 text-base">
             <li>{{ L.qualite.nouveaux(nombre(mods.nouveaux)) }}</li>
             <li>{{ L.qualite.supprimes(nombre(mods.nombre_supprimes)) }}</li>
             <li>{{ L.qualite.chiffres(nombre(mods.nombre_modifies_chiffres)) }}</li>

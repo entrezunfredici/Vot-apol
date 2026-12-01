@@ -5,6 +5,7 @@ import type { DeputeListe, GroupeScrutin, MiseAuPoint, Position, Vote } from '..
 import { nombre } from '../format'
 import { L, libellePositionMajoritaire, libelleRaisonAbsence } from '../lexique'
 import VoteBadge from './VoteBadge.vue'
+import VoteBar from './VoteBar.vue'
 
 // Une ligne de groupe : effectifs exacts, position majoritaire avec son dénominateur, et (à l'ouverture)
 // le vote de chaque député. Aucune couleur propre au groupe (charte de neutralité).
@@ -47,75 +48,42 @@ const idPanneau = `groupe-${props.groupe.rang}`
 </script>
 
 <template>
-  <div class="border-t border-line">
+  <div class="card mb-2 overflow-hidden">
     <button
       type="button"
-      class="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 text-left hover:bg-accent-50"
+      class="block w-full px-4 py-3 text-left enabled:cursor-pointer enabled:hover:bg-accent-50"
       :aria-expanded="ouvert"
       :aria-controls="ouvert ? idPanneau : undefined"
       :disabled="!identifie || votes.length === 0"
       @click="basculer"
     >
-      <div class="flex min-w-0 items-center gap-3">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="shrink-0 text-ink-3 transition-transform"
-          :class="ouvert ? 'rotate-90' : ''"
-          aria-hidden="true"
-        >
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-        <span class="w-16 shrink-0 text-sm font-bold">{{ identifie ? sigle ?? '—' : '—' }}</span>
-        <div class="min-w-0">
-          <div class="text-[13px]">
+      <span class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span class="flex min-w-0 items-center gap-2.5">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="shrink-0 text-accent transition-transform"
+            :class="ouvert ? 'rotate-90' : ''"
+            aria-hidden="true"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+          <strong class="text-base whitespace-nowrap">{{ identifie ? sigle ?? '—' : '—' }}</strong>
+          <span class="text-xs text-ink-2">
             <template v-if="!identifie">{{ L.scrutin.groupeNonIdentifie }}</template>
             <template v-else-if="libelle">{{ libelle }}</template>
             <template v-else>
-              <span class="text-ink-2">{{ L.scrutin.libelleNonResolu }}</span>
-              <span class="ml-1.5 font-mono text-xs text-ink-3">{{ groupe.groupe_id }}</span>
+              {{ L.scrutin.libelleNonResolu }}
+              <span class="ml-1.5 font-mono">{{ groupe.groupe_id }}</span>
             </template>
-          </div>
-          <div class="mt-0.5 font-mono text-[11px] text-ink-3">
-            {{ L.scrutin.pour }} {{ nombre(groupe.pour) }} · {{ L.scrutin.contre }} {{ nombre(groupe.contre) }} ·
-            {{ L.scrutin.abstentions }} {{ nombre(groupe.abstentions) }} · {{ L.scrutin.nonVotants }}
-            {{ nombre(groupe.non_votants) }}<template v-if="groupe.sans_vote_enregistre">
-              · {{ L.scrutin.sansVoteTitre }} {{ nombre(groupe.sans_vote_enregistre) }}
-            </template>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-4.5">
-        <div class="text-right">
-          <div class="font-mono text-xs">
-            {{ L.scrutin.exprimesSur(nombre(exprimes), nombre(groupe.membres)) }}
-          </div>
-          <div
-            v-if="pm && pm.position !== 'aucune'"
-            class="mt-0.5 text-[11px] text-ink-3"
-          >
-            {{ L.scrutin.positionDetail(nombre(pm.m), nombre(pm.exprimes), pm.majorite_absolue) }}
-          </div>
-          <div
-            v-else-if="pm"
-            class="mt-0.5 text-[11px] text-ink-3"
-          >
-            {{ libelleRaisonAbsence(pm.raison_absence) }}
-          </div>
-          <div
-            v-else
-            class="mt-0.5 text-[11px] text-ink-3"
-          >
-            {{ L.scrutin.nonCalculee }}
-          </div>
-        </div>
+          </span>
+        </span>
         <VoteBadge
           v-if="pm && pm.position !== 'aucune'"
           :type="pm.position"
@@ -124,14 +92,37 @@ const idPanneau = `groupe-${props.groupe.rang}`
         />
         <span
           v-else-if="pm"
-          class="tag border border-line"
+          class="tag"
         >{{ L.scrutin.pasDePosition }}</span>
-      </div>
+      </span>
+
+      <span class="mt-2 block">
+        <VoteBar
+          fine
+          :pour="groupe.pour"
+          :contre="groupe.contre"
+          :abstentions="groupe.abstentions"
+        />
+      </span>
+
+      <span class="mt-1.5 flex flex-wrap gap-x-3 font-mono text-xs text-ink-2">
+        <span>{{ L.scrutin.pour }} {{ nombre(groupe.pour) }}</span>
+        <span>{{ L.scrutin.contre }} {{ nombre(groupe.contre) }}</span>
+        <span>{{ L.scrutin.abstentions }} {{ nombre(groupe.abstentions) }}</span>
+        <span>{{ L.scrutin.nonVotants }} {{ nombre(groupe.non_votants) }}</span>
+        <span v-if="groupe.sans_vote_enregistre">{{ L.scrutin.sansVoteTitre }} {{ nombre(groupe.sans_vote_enregistre) }}</span>
+      </span>
+      <span class="mt-0.5 block text-xs text-ink-2">
+        {{ L.scrutin.exprimesSur(nombre(exprimes), nombre(groupe.membres)) }} ·
+        <template v-if="pm && pm.position !== 'aucune'">{{ L.scrutin.positionDetail(nombre(pm.m), nombre(pm.exprimes), pm.majorite_absolue) }}</template>
+        <template v-else-if="pm">{{ libelleRaisonAbsence(pm.raison_absence) }}</template>
+        <template v-else>{{ L.scrutin.nonCalculee }}</template>
+      </span>
     </button>
 
     <div
       v-if="groupe.correction_mise_au_point"
-      class="border-t border-line bg-accent-50 px-5 py-3 text-[13px] text-ink-2"
+      class="border-t border-line bg-accent-50 px-5 py-3 text-sm text-ink-2"
     >
       <strong class="text-ink">
         {{ groupe.correction_mise_au_point.change_position_majoritaire ? L.scrutin.miseAuPointModifie : L.scrutin.miseAuPointSansChangement }}
@@ -155,7 +146,7 @@ const idPanneau = `groupe-${props.groupe.rang}`
         <li
           v-for="d in lignesDeputes"
           :key="d.id"
-          class="flex flex-wrap items-center justify-between gap-2 border-t border-line/70 px-5 py-2 pl-12 text-[13px]"
+          class="flex flex-wrap items-center justify-between gap-2 border-t border-line/70 px-5 py-2 pl-9 text-sm"
         >
           <span>
             {{ d.texte }}
@@ -184,7 +175,7 @@ const idPanneau = `groupe-${props.groupe.rang}`
           </span>
         </li>
       </ul>
-      <div class="px-5 py-3 pl-12">
+      <div class="px-5 py-3 pl-9">
         <RouterLink
           v-if="groupe.groupe_id"
           :to="`/groupes/${groupe.groupe_id}`"

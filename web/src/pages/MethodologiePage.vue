@@ -8,15 +8,15 @@ const M = L.methodo
 
 <template>
   <div class="mx-auto max-w-[860px] px-5 pt-10 pb-[72px] md:px-10">
-    <h1 class="mb-1.5 text-[28px] font-bold">{{ M.titre }}</h1>
-    <p class="mb-6 text-[15px] text-ink-2">{{ M.chapeau }}</p>
+    <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ M.titre }}</h1>
+    <p class="mb-6 text-base text-ink-2">{{ M.chapeau }}</p>
 
     <nav
       :aria-label="M.sommaire"
       class="card mb-8 px-5 py-4"
     >
       <p class="mb-2 text-xs font-semibold tracking-wider text-ink-3 uppercase">{{ M.sommaire }}</p>
-      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
+      <ul class="flex flex-wrap gap-x-5 gap-y-1 text-base">
         <li
           v-for="s in M.sections"
           :key="s.id"
@@ -33,19 +33,19 @@ const M = L.methodo
       :key="s.id"
       class="mb-8 scroll-mt-24"
     >
-      <h2 class="mb-3 text-xl font-bold">{{ s.titre }}</h2>
+      <h2 class="mb-3 text-xl font-extrabold">{{ s.titre }}</h2>
       <template v-if="'paragraphes' in s">
         <p
           v-for="(p, i) in s.paragraphes"
           :key="i"
-          class="mb-3 text-[15px] leading-relaxed text-ink-2"
+          class="mb-3 text-base leading-relaxed text-ink-2"
         >
           {{ p }}
         </p>
       </template>
       <ul
         v-else
-        class="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink-2"
+        class="list-disc space-y-2 pl-5 text-base leading-relaxed text-ink-2"
       >
         <li
           v-for="(item, i) in s.liste"
@@ -60,8 +60,8 @@ const M = L.methodo
       id="cas"
       class="mb-8 scroll-mt-24"
     >
-      <h2 class="mb-1 text-xl font-bold">{{ M.casTitre }}</h2>
-      <p class="mb-3 text-[13px] text-ink-2">{{ M.casNote }}</p>
+      <h2 class="mb-1 text-xl font-extrabold">{{ M.casTitre }}</h2>
+      <p class="mb-3 text-sm text-ink-2">{{ M.casNote }}</p>
       <div
         class="card overflow-x-auto"
         role="group"
@@ -102,8 +102,8 @@ const M = L.methodo
     </section>
 
     <section class="card p-6">
-      <h2 class="mb-2 text-lg font-bold">{{ M.correctionTitre }}</h2>
-      <p class="mb-4 text-[14px] text-ink-2">{{ M.correction }}</p>
+      <h2 class="mb-2 text-lg font-extrabold">{{ M.correctionTitre }}</h2>
+      <p class="mb-4 text-base text-ink-2">{{ M.correction }}</p>
       <div class="flex flex-wrap gap-3">
         <a
           :href="`${URL_CODE_SOURCE}/issues`"

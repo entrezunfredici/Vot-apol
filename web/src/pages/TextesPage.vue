@@ -30,9 +30,9 @@ const page = computed(() => paginer(retenus.value, numero.value, TAILLE_PAGE))
 <template>
   <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
-      <h1 class="mb-1.5 text-[28px] font-bold">{{ L.textes.titre }}</h1>
-      <p class="max-w-3xl text-[15px] text-ink-2">{{ L.textes.chapeau }}</p>
-      <p class="mt-1 max-w-3xl text-[13px] text-ink-3">{{ L.textes.ordre }}</p>
+      <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.textes.titre }}</h1>
+      <p class="max-w-3xl text-base text-ink-2">{{ L.textes.chapeau }}</p>
+      <p class="mt-1 max-w-3xl text-sm text-ink-3">{{ L.textes.ordre }}</p>
     </div>
 
     <SkeletonRows
@@ -58,10 +58,10 @@ const page = computed(() => paginer(retenus.value, numero.value, TAILLE_PAGE))
         v-model="saisie"
         type="search"
         :placeholder="L.textes.rechercher"
-        class="mb-4 w-full max-w-[640px] rounded-xl border border-line bg-surface px-4 py-2.5 text-sm"
+        class="mb-4 w-full max-w-[640px] rounded-md border border-line bg-surface px-4 py-2.5 text-sm"
       >
       <p
-        class="mb-3 text-[13px] text-ink-2"
+        class="mb-3 text-sm text-ink-2"
         aria-live="polite"
       >
         {{ L.textes.nombre(nombre(retenus.length)) }}
@@ -82,7 +82,7 @@ const page = computed(() => paginer(retenus.value, numero.value, TAILLE_PAGE))
         >
           <RouterLink
             :to="`/textes/${t.id}`"
-            class="block text-[15px] leading-snug font-semibold text-ink"
+            class="block text-base leading-snug font-semibold text-ink"
           >
             {{ t.libelle }}
           </RouterLink>
@@ -97,7 +97,7 @@ const page = computed(() => paginer(retenus.value, numero.value, TAILLE_PAGE))
         v-if="page.pages > 1"
         class="mt-4 flex flex-wrap items-center justify-between gap-2.5"
       >
-        <p class="text-[13px] text-ink-2">
+        <p class="text-sm text-ink-2">
           {{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}
         </p>
         <PaginationListe

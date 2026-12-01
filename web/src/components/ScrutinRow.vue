@@ -9,46 +9,23 @@ defineProps<{ scrutin: LigneIndex }>()
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-6 border-b border-line px-1 py-5 last:border-b-0">
-    <div class="min-w-0">
-      <div class="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-3">
-        <span class="font-mono">{{ L.scrutins.numero }} {{ scrutin.numero }}</span>
-        <span aria-hidden="true">·</span>
-        <time :datetime="scrutin.date">{{ dateCourte(scrutin.date) }}</time>
-        <span class="tag">{{ libelleCategorie(scrutin.categorie.valeur) }}</span>
-      </div>
+  <article class="card relative border-2 border-transparent px-5 py-4 hover:border-accent">
+    <h3 class="mb-2 text-base leading-snug font-semibold">
       <RouterLink
         :to="`/scrutins/${scrutin.id}`"
-        class="block text-[15px] leading-snug font-semibold text-ink"
+        class="text-ink no-underline after:absolute after:inset-0 hover:text-ink hover:no-underline"
       >
         {{ titreAffiche(scrutin.titre) }}
       </RouterLink>
-    </div>
-    <div class="flex shrink-0 items-center gap-4">
+    </h3>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-ink-2">
       <VoteBadge
         type="resultat"
         :label="libelleResultat(scrutin.resultat)"
       />
-      <RouterLink
-        :to="`/scrutins/${scrutin.id}`"
-        class="hidden text-ink-2 sm:flex"
-        tabindex="-1"
-        aria-hidden="true"
-      >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-      </RouterLink>
+      <time :datetime="scrutin.date">{{ dateCourte(scrutin.date) }}</time>
+      <span>{{ libelleCategorie(scrutin.categorie.valeur) }}</span>
+      <span class="font-mono">{{ L.scrutins.numero }} {{ scrutin.numero }}</span>
     </div>
-  </div>
+  </article>
 </template>

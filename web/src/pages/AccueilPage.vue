@@ -24,49 +24,96 @@ function rechercher(): void {
 </script>
 
 <template>
-  <section class="border-b border-line bg-surface px-5 pt-14 pb-12 text-center md:px-10 md:pt-[72px]">
-    <div class="mx-auto max-w-[760px]">
-      <span class="inline-flex rounded-full bg-accent-100 px-3 py-1 text-[13px] font-semibold text-accent-600">
-        {{ L.accueil.badge }}
-      </span>
-      <h1 class="mt-5 mb-4 text-4xl leading-[1.14] font-extrabold tracking-tight md:text-5xl">
-        {{ L.accueil.titre }}
-      </h1>
-      <p class="mb-8 text-lg leading-relaxed text-ink-2">{{ L.accueil.intro }}</p>
-      <form
-        role="search"
-        class="mx-auto flex max-w-[580px] items-center gap-2 rounded-[14px] border border-line bg-surface py-1.5 pr-2 pl-4 shadow-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
-        @submit.prevent="rechercher"
-      >
-        <label
-          for="recherche-accueil"
-          class="sr-only"
-        >{{ L.scrutins.recherche }}</label>
+  <section class="mx-auto max-w-[760px] px-4 pt-8 md:pt-14">
+    <h1 class="mb-3 text-[28px] leading-tight font-extrabold tracking-tight md:text-4xl">
+      {{ L.accueil.titre }}
+    </h1>
+    <p class="mb-6 text-ink-2">{{ L.accueil.intro }}</p>
+    <form
+      role="search"
+      @submit.prevent="rechercher"
+    >
+      <label
+        for="recherche-accueil"
+        class="mb-2 block font-semibold"
+      >{{ L.accueil.question }}</label>
+      <div class="flex flex-wrap gap-2.5">
         <input
           id="recherche-accueil"
           v-model="requete"
           type="search"
           :placeholder="L.accueil.recherchePlaceholder"
-          class="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none"
+          class="min-h-14 min-w-0 flex-[1_1_240px] rounded-md border-2 border-accent bg-surface px-4"
         >
         <button
           type="submit"
-          class="btn btn-primary"
+          class="btn btn-primary min-h-14 w-full px-6 sm:w-auto"
         >
           {{ L.accueil.rechercher }}
         </button>
-      </form>
+      </div>
+    </form>
+  </section>
+
+  <section class="mx-auto max-w-[760px] px-4 pt-6">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <h2 class="text-xl font-extrabold">{{ L.accueil.derniers }}</h2>
+      <RouterLink
+        to="/scrutins"
+        class="text-sm font-semibold"
+      >{{ L.accueil.voirTous }} →</RouterLink>
+    </div>
+    <SkeletonRows
+      v-if="derniers.chargement.value"
+      :lignes="5"
+    />
+    <ErrorPanel
+      v-else-if="derniers.erreur.value"
+      @reessayer="derniers.recharger"
+    />
+    <div
+      v-else
+      class="grid gap-3"
+    >
+      <ScrutinRow
+        v-for="s in derniers.donnees.value ?? []"
+        :key="s.id"
+        :scrutin="s"
+      />
     </div>
   </section>
 
-  <section class="mx-auto max-w-[1240px] px-5 pt-12 md:px-10">
+  <section
+    class="mx-auto max-w-[760px] px-4 pt-10"
+    aria-labelledby="aides"
+  >
+    <h2
+      id="aides"
+      class="mb-3 text-xl font-extrabold"
+    >
+      {{ L.accueil.aidesTitre }}
+    </h2>
+    <div
+      v-for="a in L.accueil.aides"
+      :key="a.question"
+      class="aide mb-2.5"
+    >
+      <details>
+        <summary>{{ a.question }}</summary>
+        <p>{{ a.reponse }}</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[760px] px-4 pt-10">
+    <h2 class="mb-3 text-xl font-extrabold">{{ L.accueil.chiffresTitre }}</h2>
     <ErrorPanel
       v-if="meta.erreur.value"
       @reessayer="meta.recharger"
     />
     <div
       v-else
-      class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]"
+      class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]"
     >
       <template v-if="meta.donnees.value">
         <KpiCard
@@ -101,8 +148,8 @@ function rechercher(): void {
     </div>
   </section>
 
-  <section class="mx-auto max-w-[1240px] px-5 pt-14 pb-4 md:px-10">
-    <div class="card border-accent-100 bg-accent-50 p-6">
+  <section class="mx-auto max-w-[760px] px-4 pt-10">
+    <div class="card p-6">
       <h2 class="mb-2 text-base font-bold">{{ L.accueil.avertissementTitre }}</h2>
       <p class="mb-3 text-sm leading-relaxed text-ink-2">{{ L.accueil.avertissement }}</p>
       <RouterLink
@@ -113,24 +160,24 @@ function rechercher(): void {
   </section>
 
   <section
-    class="mx-auto max-w-[1240px] px-5 pt-12 md:px-10"
+    class="mx-auto max-w-[760px] px-4 pt-10 pb-[72px]"
     aria-labelledby="presentation"
   >
     <h2
       id="presentation"
-      class="mb-3 text-2xl font-bold"
+      class="mb-3 text-xl font-extrabold"
     >
       {{ L.accueil.presentationTitre }}
     </h2>
     <p
       v-for="(p, i) in L.accueil.presentation"
       :key="i"
-      class="mb-3 max-w-3xl text-[15px] leading-relaxed text-ink-2"
+      class="mb-3 max-w-3xl text-base leading-relaxed text-ink-2"
     >
       {{ p }}
     </p>
     <nav :aria-label="L.accueil.presentationLiens">
-      <ul class="list-disc space-y-1 pl-5 text-[15px]">
+      <ul class="list-disc space-y-1 pl-5 text-base">
         <li
           v-for="(libelle, nom) in L.accueil.liens"
           :key="nom"
@@ -139,33 +186,5 @@ function rechercher(): void {
         </li>
       </ul>
     </nav>
-  </section>
-
-  <section class="mx-auto max-w-[1240px] px-5 pt-12 pb-[72px] md:px-10">
-    <div class="mb-3 flex items-center justify-between gap-4">
-      <h2 class="text-2xl font-bold">{{ L.accueil.derniers }}</h2>
-      <RouterLink
-        to="/scrutins"
-        class="text-sm font-semibold"
-      >{{ L.accueil.voirTous }} →</RouterLink>
-    </div>
-    <SkeletonRows
-      v-if="derniers.chargement.value"
-      :lignes="5"
-    />
-    <ErrorPanel
-      v-else-if="derniers.erreur.value"
-      @reessayer="derniers.recharger"
-    />
-    <div
-      v-else
-      class="card px-6 py-2"
-    >
-      <ScrutinRow
-        v-for="s in derniers.donnees.value ?? []"
-        :key="s.id"
-        :scrutin="s"
-      />
-    </div>
   </section>
 </template>

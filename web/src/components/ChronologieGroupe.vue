@@ -55,9 +55,9 @@ function detail(m: MoisGroupe): string {
         :key="s.cle"
         :class="s.cle === 'total' ? 'md:col-span-2' : ''"
       >
-        <figcaption class="mb-1.5 text-[13px] font-bold">{{ s.titre }}</figcaption>
+        <figcaption class="mb-1.5 text-sm font-bold">{{ s.titre }}</figcaption>
         <div class="flex gap-1.5">
-          <div class="flex w-8 flex-col justify-between text-right font-mono text-[10px] leading-none text-ink-3">
+          <div class="flex w-8 flex-col justify-between text-right font-mono text-xs leading-none text-ink-3">
             <span>{{ nombre(maximum) }}</span>
             <span>0</span>
           </div>
@@ -95,7 +95,7 @@ function detail(m: MoisGroupe): string {
             </div>
           </div>
         </div>
-        <div class="mt-1 flex justify-between pl-[38px] text-[10px] text-ink-3">
+        <div class="mt-1 flex justify-between pl-[38px] text-xs text-ink-3">
           <span>{{ moisCourt(mois[0].mois) }}</span>
           <span>{{ moisCourt(mois[mois.length - 1].mois) }}</span>
         </div>
@@ -103,7 +103,7 @@ function detail(m: MoisGroupe): string {
     </div>
 
     <details class="mt-4">
-      <summary class="cursor-pointer text-[13px] font-semibold text-accent">{{ L.chronologie.tableau }}</summary>
+      <summary class="cursor-pointer text-sm font-semibold text-accent">{{ L.chronologie.tableau }}</summary>
       <div class="mt-3 max-h-80 overflow-auto">
         <table class="w-full min-w-[560px] text-sm">
           <caption class="sr-only">{{ L.chronologie.titre }}</caption>

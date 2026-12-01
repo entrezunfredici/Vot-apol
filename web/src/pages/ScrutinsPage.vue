@@ -63,6 +63,14 @@ const router = useRouter()
 const index = useAsync(chargerIndexComplet)
 const recherche = shallowRef<Recherche | null>(null)
 const filtresMobileOuverts = ref(false)
+const boutonFiltres = ref<{ focus(): void; scrollIntoView(options: { block: 'center' }): void } | null>(null)
+
+// Petit écran : refermer le panneau ramène au bouton, la liste est juste en dessous.
+function fermerFiltres(): void {
+  filtresMobileOuverts.value = false
+  boutonFiltres.value?.focus()
+  boutonFiltres.value?.scrollIntoView({ block: 'center' })
+}
 
 watch(
   () => index.donnees.value,
@@ -213,10 +221,10 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 <template>
   <div class="mx-auto max-w-[1360px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
-      <h1 class="mb-1.5 text-[28px] font-bold">{{ L.scrutins.titre }}</h1>
+      <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.scrutins.titre }}</h1>
       <p
         v-if="index.donnees.value"
-        class="text-[15px] text-ink-2"
+        class="text-base text-ink-2"
       >
         {{ L.scrutins.chapeau(nombre(index.donnees.value.length)) }}
       </p>
@@ -224,7 +232,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
     <form
       role="search"
-      class="mb-5 flex max-w-[640px] gap-2 rounded-xl border border-line bg-surface py-1.5 pr-2 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+      class="mb-5 flex max-w-[640px] gap-2 rounded-md border border-line bg-surface py-1.5 pr-2 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
       @submit.prevent
     >
       <label
@@ -247,11 +255,12 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
     <div
       v-else
-      class="flex flex-wrap items-start gap-7"
+      class="flex flex-col gap-4 min-[880px]:flex-row min-[880px]:items-start min-[880px]:gap-7"
     >
       <button
+        ref="boutonFiltres"
         type="button"
-        class="btn md:hidden"
+        class="btn w-full min-[880px]:hidden"
         :aria-expanded="filtresMobileOuverts"
         aria-controls="filtres"
         @click="filtresMobileOuverts = !filtresMobileOuverts"
@@ -261,7 +270,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
       <aside
         id="filtres"
-        class="card w-full shrink-0 px-5 py-1 md:block md:w-[280px]"
+        class="card w-full shrink-0 px-5 py-1 min-[880px]:block min-[880px]:w-[280px]"
         :class="filtresMobileOuverts ? 'block' : 'hidden'"
         :aria-label="L.scrutins.filtres"
       >
@@ -277,12 +286,12 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
         </div>
 
         <fieldset class="min-w-0 border-t border-line py-3">
-          <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.categorie }}</legend>
+          <legend class="float-left mb-2 w-full text-sm font-bold">{{ L.scrutins.categorie }}</legend>
           <div class="clear-both">
             <label
               v-for="c in categoriesPresentes"
               :key="c"
-              class="flex cursor-pointer items-center gap-2 py-1 text-[13px]"
+              class="flex cursor-pointer items-center gap-2 py-1 text-sm"
             >
               <input
                 type="checkbox"
@@ -336,7 +345,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           v-if="groupes"
           class="min-w-0 border-t border-line py-3"
         >
-          <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.filtreGroupe.titre }}</legend>
+          <legend class="float-left mb-2 w-full text-sm font-bold">{{ L.filtreGroupe.titre }}</legend>
           <div class="clear-both space-y-2">
             <label class="block text-xs text-ink-2">
               {{ L.filtreGroupe.groupe }}
@@ -378,7 +387,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
         </fieldset>
 
         <fieldset class="min-w-0 border-t border-line py-3">
-          <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.periode }}</legend>
+          <legend class="float-left mb-2 w-full text-sm font-bold">{{ L.scrutins.periode }}</legend>
           <div class="clear-both space-y-2">
             <label class="block text-xs text-ink-2">
               {{ L.scrutins.du }}
@@ -402,12 +411,12 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
         </fieldset>
 
         <fieldset class="min-w-0 border-t border-line py-3">
-          <legend class="float-left mb-2 w-full text-[13px] font-bold">{{ L.scrutins.resultat }}</legend>
+          <legend class="float-left mb-2 w-full text-sm font-bold">{{ L.scrutins.resultat }}</legend>
           <div class="clear-both">
             <label
               v-for="r in RESULTATS"
               :key="r"
-              class="flex cursor-pointer items-center gap-2 py-1 text-[13px]"
+              class="flex cursor-pointer items-center gap-2 py-1 text-sm"
             >
               <input
                 type="checkbox"
@@ -419,18 +428,27 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </div>
         </fieldset>
 
-        <div class="border-t border-line py-3 text-[13px]">
+        <div class="border-t border-line py-3 text-sm">
           <span class="font-bold">{{ L.scrutins.legislature }}</span>
           <p class="mt-1 text-ink-2">{{ L.scrutins.legislatureValeur }}</p>
+        </div>
+        <div class="border-t border-line py-3 min-[880px]:hidden">
+          <button
+            type="button"
+            class="btn btn-primary w-full"
+            @click="fermerFiltres"
+          >
+            {{ L.scrutins.voirResultats(nombre(retenus.length)) }}
+          </button>
         </div>
       </aside>
 
       <section
-        class="min-w-0 flex-[999_1_560px]"
+        class="min-w-0 min-[880px]:flex-1"
       >
         <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <p
-            class="text-[13px] text-ink-2"
+            class="text-sm text-ink-2"
             role="status"
           >
             <template v-if="!index.chargement.value && !attenteGroupe && !attenteTexte && !attenteTheme">
@@ -439,10 +457,10 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
               </template>
             </template>
           </p>
-          <label class="ml-auto flex items-center gap-2 text-[13px] text-ink-2">
+          <label class="ml-auto flex items-center gap-2 text-sm text-ink-2">
             {{ L.scrutins.trier }}
             <select
-              class="rounded-md border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink"
+              class="rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink"
               :value="tri"
               @change="maj({ tri: ($event.target as HTMLSelectElement).value === 'recent' ? '' : ($event.target as HTMLSelectElement).value })"
             >
@@ -476,7 +494,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           </button>
         </EmptyPanel>
         <template v-else>
-          <div class="card px-6 py-2">
+          <div class="grid gap-3">
             <ScrutinRow
               v-for="s in page.items"
               :key="s.id"
@@ -484,7 +502,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
             />
           </div>
           <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
-            <p class="text-[13px] text-ink-2">{{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}</p>
+            <p class="text-sm text-ink-2">{{ L.scrutins.affichage(nombre(page.de), nombre(page.a), nombre(page.total)) }}</p>
             <PaginationListe
               v-if="page.pages > 1"
               :page="page.page"
@@ -492,7 +510,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
             />
             <p
               v-else
-              class="text-[13px] text-ink-3"
+              class="text-sm text-ink-3"
             >
               {{ L.scrutins.finListe }}
             </p>
