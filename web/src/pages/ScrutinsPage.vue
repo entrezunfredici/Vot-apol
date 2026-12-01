@@ -63,6 +63,14 @@ const router = useRouter()
 const index = useAsync(chargerIndexComplet)
 const recherche = shallowRef<Recherche | null>(null)
 const filtresMobileOuverts = ref(false)
+const boutonFiltres = ref<{ focus(): void; scrollIntoView(options: { block: 'center' }): void } | null>(null)
+
+// Petit écran : refermer le panneau ramène au bouton, la liste est juste en dessous.
+function fermerFiltres(): void {
+  filtresMobileOuverts.value = false
+  boutonFiltres.value?.focus()
+  boutonFiltres.value?.scrollIntoView({ block: 'center' })
+}
 
 watch(
   () => index.donnees.value,
@@ -247,11 +255,12 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
     <div
       v-else
-      class="flex flex-wrap items-start gap-7"
+      class="flex flex-col gap-4 min-[880px]:flex-row min-[880px]:items-start min-[880px]:gap-7"
     >
       <button
+        ref="boutonFiltres"
         type="button"
-        class="btn md:hidden"
+        class="btn w-full min-[880px]:hidden"
         :aria-expanded="filtresMobileOuverts"
         aria-controls="filtres"
         @click="filtresMobileOuverts = !filtresMobileOuverts"
@@ -261,7 +270,7 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
 
       <aside
         id="filtres"
-        class="card w-full shrink-0 px-5 py-1 md:block md:w-[280px]"
+        class="card w-full shrink-0 px-5 py-1 min-[880px]:block min-[880px]:w-[280px]"
         :class="filtresMobileOuverts ? 'block' : 'hidden'"
         :aria-label="L.scrutins.filtres"
       >
@@ -423,10 +432,19 @@ const filtreOuRecherche = computed(() => nbFiltres.value > 0 || requete.value.tr
           <span class="font-bold">{{ L.scrutins.legislature }}</span>
           <p class="mt-1 text-ink-2">{{ L.scrutins.legislatureValeur }}</p>
         </div>
+        <div class="border-t border-line py-3 min-[880px]:hidden">
+          <button
+            type="button"
+            class="btn btn-primary w-full"
+            @click="fermerFiltres"
+          >
+            {{ L.scrutins.voirResultats(nombre(retenus.length)) }}
+          </button>
+        </div>
       </aside>
 
       <section
-        class="min-w-0 flex-[999_1_560px]"
+        class="min-w-0 min-[880px]:flex-1"
       >
         <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <p

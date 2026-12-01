@@ -167,6 +167,7 @@ export const L = {
     recherche: 'Rechercher par titre ou numéro',
     recherchePlaceholder: 'Titre, mot-clé ou numéro…',
     filtres: 'Filtres',
+    voirResultats: (n: string) => `Voir les résultats (${n})`,
     reinitialiser: 'Réinitialiser',
     categorie: 'Nature du vote',
     categorieNote:
