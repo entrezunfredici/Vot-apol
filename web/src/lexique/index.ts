@@ -226,7 +226,9 @@ export const L = {
     sansVoteTitre: 'Sans vote enregistré',
     resume: (pour: number, contre: number, abstentions: number) => {
       const n = (v: number) => v.toLocaleString('fr-FR')
-      const fin = abstentions === 0 ? 'aucun ne s’est abstenu' : `${n(abstentions)} ${abstentions > 1 ? 'se sont abstenus' : 's’est abstenu'}`
+      let fin = `${n(abstentions)} se sont abstenus`
+      if (abstentions === 1) fin = '1 s’est abstenu'
+      if (abstentions === 0) fin = 'aucun ne s’est abstenu'
       return `${n(pour)} député${pour > 1 ? 's ont' : ' a'} voté pour, ${n(contre)} contre et ${fin}.`
     },
     resumeCensure: (pour: number) =>
