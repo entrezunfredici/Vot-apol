@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { URL_CODE_SOURCE } from '../config'
 import { L } from '../lexique'
-import { basculerTheme, theme } from '../theme'
+import { basculerTheme } from '../theme'
 
 const route = useRoute()
 const router = useRouter()
@@ -74,36 +74,50 @@ function actif(to: string): boolean {
         <span class="text-xl font-extrabold tracking-tight">{{ L.marque }}</span>
       </RouterLink>
 
+      <!-- Les deux libellés sont dans la page et le CSS choisit : le HTML pré-rendu, produit en thème
+           clair, reste juste chez un visiteur en thème sombre. -->
       <button
         type="button"
         class="btn ml-auto rounded-full"
         @click="basculerTheme"
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <template v-if="theme === 'dark'">
+        <span class="contents sombre:hidden">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+          <span class="sr-only sm:not-sr-only">{{ L.nav.themeSombre }}</span>
+        </span>
+        <span class="hidden sombre:contents">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <circle
               cx="12"
               cy="12"
               r="4"
             />
             <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5" />
-          </template>
-          <path
-            v-else
-            d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
-          />
-        </svg>
-        <span class="sr-only sm:not-sr-only">{{ theme === 'dark' ? L.nav.themeClair : L.nav.themeSombre }}</span>
+          </svg>
+          <span class="sr-only sm:not-sr-only">{{ L.nav.themeClair }}</span>
+        </span>
       </button>
 
       <button

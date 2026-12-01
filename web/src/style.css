@@ -53,6 +53,19 @@
   --radius-xl: 24px;
 }
 
+/* Thème sombre effectif (choix du visiteur, sinon système). Sert à ce qui doit être juste dès le
+   HTML pré-rendu, avant que l'application ne démarre. */
+@custom-variant sombre {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   /* Le thème suit le système, sauf choix explicite du visiteur (src/theme.ts). */
   :root {
