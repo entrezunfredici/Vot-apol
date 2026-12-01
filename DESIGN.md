@@ -157,7 +157,7 @@ Les paires de texte sont vérifiées à 4,5:1 au moins dans les deux thèmes par
 
 Pensée d’abord pour le mobile : une colonne centrée de 760px au plus, marge latérale de 16px. À partir de 1100px, l’accueil et la fiche scrutin passent sur deux colonnes dans 1360px, alignés sur l’en-tête (accueil : votes récents puis repères ; fiche : résultat puis groupes). La fiche scrutin se lit dans l'ordre : titre, résumé, explication à déplier, groupes, lien officiel. Les groupes s'affichent en cartes resserrées ou en tableau, au choix. Sur petit écran, le bouton de recherche prend toute la largeur.
 
-Les autres pages gardent leur organisation (explorateur à filtres latéraux, grilles et tableaux, jusqu'à 1360px) avec les mêmes jetons. Sur grand écran, l'en-tête tient sur deux rangs ; sous 1280px la navigation se replie en menu et le bouton de thème reste visible (icône seule sous 640px, libellé lu par les lecteurs d'écran).
+Les autres pages gardent leur organisation (explorateur à filtres latéraux, grilles et tableaux, jusqu'à 1360px) avec les mêmes jetons. Sur grand écran, l'en-tête tient sur deux rangs ; sous 1280px la navigation se replie en menu et le bouton de thème reste visible (icône seule sous 640px, libellé lu par les lecteurs d'écran). Les titres et les introductions de page prennent la largeur du contenu qu'ils annoncent, sans largeur maximale propre ; les lignes des titres ne sont équilibrées que sous 768px.
 
 ## Elevation & Depth
 

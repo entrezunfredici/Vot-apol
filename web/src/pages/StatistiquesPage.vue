@@ -99,8 +99,8 @@ const exclus = computed(() => lignes.value.reduce((n, g) => n + g.nb_scrutins_ex
   <div class="mx-auto max-w-[1360px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
       <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.stats.titre }}</h1>
-      <p class="max-w-3xl text-base text-ink-2">{{ L.stats.chapeau }}</p>
-      <p class="mt-1 max-w-3xl text-sm text-ink-3">{{ L.stats.avertissement }}</p>
+      <p class="text-base text-ink-2">{{ L.stats.chapeau }}</p>
+      <p class="mt-1 text-sm text-ink-3">{{ L.stats.avertissement }}</p>
     </div>
 
     <SkeletonRows

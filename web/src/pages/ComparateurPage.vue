@@ -132,7 +132,7 @@ const LIBELLES_COURTS: Record<TypeComparaison, string> = {
   <div class="mx-auto max-w-[1120px] px-5 pt-10 pb-[72px] md:px-10">
     <div class="mb-6">
       <h1 class="mb-1.5 text-[25px] leading-tight font-extrabold tracking-tight md:text-[32px]">{{ L.comparateur.titre }}</h1>
-      <p class="max-w-3xl text-base text-ink-2">{{ L.comparateur.chapeau }}</p>
+      <p class="text-base text-ink-2">{{ L.comparateur.chapeau }}</p>
     </div>
 
     <ErrorPanel

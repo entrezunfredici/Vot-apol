@@ -404,7 +404,7 @@ export const L = {
   stats: {
     titre: 'Statistiques',
     chapeau:
-      'Effectifs et positions majoritaires par groupe politique, sur l’ensemble des scrutins ou sur une sélection. Ce sont des décomptes, pas des notes : aucun classement n’est proposé.',
+      'Effectifs et positions majoritaires par groupe politique, sur l’ensemble des scrutins ou sur une sélection. Ce sont des décomptes, pas des notes : aucun classement n’est proposé.',
     selection: 'Sélection de scrutins',
     toutes: 'Tous les scrutins',
     categorie: (c: string) => `Nature : ${c}`,
@@ -412,7 +412,7 @@ export const L = {
     nombreRetenu: (n: string) => `${n} scrutins retenus`,
     filtreApplique: (f: string) => `Filtre appliqué : ${f}`,
     avertissement:
-      'Les scrutins sont additionnés comme des votes distincts, pas comme des lois distinctes. Les effectifs sur plusieurs scrutins sont des membres-scrutins : un même député compte une fois par scrutin.',
+      'Les scrutins sont additionnés comme des votes distincts, pas comme des lois distinctes. Les effectifs sur plusieurs scrutins sont des membres-scrutins : un même député compte une fois par scrutin.',
     ordre: 'Groupes classés par ordre alphabétique.',
     effectifsTitre: 'Positions enregistrées par groupe',
     effectifsNote:
@@ -575,7 +575,7 @@ export const L = {
   comparateur: {
     titre: 'Comparateur de groupes',
     chapeau:
-      'Comparez la position majoritaire de 2 ou 3 groupes sur les scrutins où ils sont tous identifiés. C’est un décompte, pas un jugement : « positions différentes » ne dit rien du fond des textes.',
+      'Comparez la position majoritaire de 2 ou 3 groupes sur les scrutins où ils sont tous identifiés. C’est un décompte, pas un jugement : « positions différentes » ne dit rien du fond des textes.',
     choix: 'Groupes à comparer',
     choixAide: 'Choisissez 2 ou 3 groupes.',
     maximum: 'Trois groupes au maximum.',

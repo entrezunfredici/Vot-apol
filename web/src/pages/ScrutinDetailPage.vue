@@ -132,7 +132,7 @@ function infosGroupe(id: string | null): { sigle: string | null; libelle: string
     />
 
     <template v-else-if="scrutin.donnees.value && t">
-      <header class="mb-4 min-[1100px]:max-w-[900px]">
+      <header class="mb-4">
         <h1
           class="mb-2 leading-tight font-extrabold tracking-tight"
           :class="titreAffiche(scrutin.donnees.value.titre).length > 140 ? 'text-lg md:text-xl' : 'text-[25px] md:text-[32px]'"
