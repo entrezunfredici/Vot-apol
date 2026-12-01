@@ -22,7 +22,7 @@ function nom(g: GroupeScrutin, noms: Map<string, GroupeListe> | null): string {
   >
     <table class="w-full text-sm whitespace-nowrap">
       <caption class="sr-only">{{ L.scrutin.groupesTitre }}</caption>
-      <thead class="text-xs text-ink-2">
+      <thead class="align-bottom text-xs whitespace-normal text-ink-2">
         <tr>
           <th
             scope="col"

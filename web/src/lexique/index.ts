@@ -135,7 +135,7 @@ export const L = {
           'Un vote dont la position de chaque député est enregistrée. Les votes à main levée n’y figurent pas.',
       },
       {
-        question: 'Voter contre un amendement, qu’est-ce que cela veut dire ?',
+        question: 'Voter contre un amendement, qu’est-ce que cela veut dire ?',
         reponse:
           'Seulement le refus de cette modification précise, pas une position sur le sujet en général.',
       },
@@ -234,7 +234,7 @@ export const L = {
     },
     resumeCensure: (pour: number) =>
       `${pour.toLocaleString('fr-FR')} député${pour > 1 ? 's ont' : ' a'} voté la motion de censure. Pour ce type de vote, seuls les votes favorables sont recensés.`,
-    differenceQuestion: 'Abstention, non-votant, sans vote : quelle différence ?',
+    differenceQuestion: 'Abstention, non-votant, sans vote : quelle différence ?',
     differenceReponse:
       'S’abstenir, c’est voter sans choisir pour ou contre. Un non-votant ne prend pas part au vote, par exemple parce qu’il préside la séance. « Sans vote enregistré » signifie qu’aucune position n’apparaît : ce n’est pas une abstention.',
     affichage: 'Affichage des groupes',

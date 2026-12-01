@@ -102,7 +102,7 @@ function infosGroupe(id: string | null): { sigle: string | null; libelle: string
 </script>
 
 <template>
-  <div class="mx-auto max-w-[760px] px-4 pt-6 pb-[72px]">
+  <div class="mx-auto max-w-[760px] px-4 pt-6 pb-[72px] min-[1100px]:max-w-[1360px] min-[1100px]:px-10">
     <RouterLink
       to="/scrutins"
       class="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
@@ -132,7 +132,7 @@ function infosGroupe(id: string | null): { sigle: string | null; libelle: string
     />
 
     <template v-else-if="scrutin.donnees.value && t">
-      <header class="mb-4">
+      <header class="mb-4 min-[1100px]:max-w-[900px]">
         <h1
           class="mb-2 leading-tight font-extrabold tracking-tight"
           :class="titreAffiche(scrutin.donnees.value.titre).length > 140 ? 'text-lg md:text-xl' : 'text-[25px] md:text-[32px]'"
@@ -153,138 +153,143 @@ function infosGroupe(id: string | null): { sigle: string | null; libelle: string
         </p>
       </header>
 
-      <section
-        class="card mb-3 rounded-xl p-4 md:p-6"
-        aria-labelledby="titre-repartition"
-      >
-        <p class="mb-3 text-lg leading-snug md:text-xl">
-          <strong>{{ libelleResultat(scrutin.donnees.value.resultat) }}.</strong>
-          {{ scrutin.donnees.value.categorie.valeur === 'motion_censure' ? L.scrutin.resumeCensure(t.pour) : L.scrutin.resume(t.pour, t.contre, t.abstentions) }}
-        </p>
-        <h2
-          id="titre-repartition"
-          class="sr-only"
-        >
-          {{ L.scrutin.repartitionTitre(nombre(exprimes)) }}
-        </h2>
-        <VoteBar
-          :pour="t.pour"
-          :contre="t.contre"
-          :abstentions="t.abstentions"
-        />
-        <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-          <div
-            v-for="s in stats"
-            :key="s.type"
-            class="flex flex-wrap items-baseline gap-x-1.5 text-sm"
+      <!-- À partir de 1100 px : le résultat à gauche, les groupes à droite. -->
+      <div class="min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[1100px]:items-start min-[1100px]:gap-8">
+        <div>
+          <section
+            class="card mb-3 rounded-xl p-4 md:p-6"
+            aria-labelledby="titre-repartition"
           >
-            <dt
+            <p class="mb-3 text-lg leading-snug md:text-xl">
+              <strong>{{ libelleResultat(scrutin.donnees.value.resultat) }}.</strong>
+              {{ scrutin.donnees.value.categorie.valeur === 'motion_censure' ? L.scrutin.resumeCensure(t.pour) : L.scrutin.resume(t.pour, t.contre, t.abstentions) }}
+            </p>
+            <h2
+              id="titre-repartition"
+              class="sr-only"
+            >
+              {{ L.scrutin.repartitionTitre(nombre(exprimes)) }}
+            </h2>
+            <VoteBar
+              :pour="t.pour"
+              :contre="t.contre"
+              :abstentions="t.abstentions"
+            />
+            <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+              <div
+                v-for="s in stats"
+                :key="s.type"
+                class="flex flex-wrap items-baseline gap-x-1.5 text-sm"
+              >
+                <dt
+                  class="font-semibold"
+                  :class="STYLES_VOTE[s.type].texte"
+                >
+                  {{ s.label }}
+                </dt>
+                <dd class="font-mono">
+                  <template v-if="s.sur">{{ L.scrutin.sur(nombre(s.n), nombre(exprimes), s.note) }}</template>
+                  <template v-else>{{ nombre(s.n) }} ({{ L.scrutin.horsExprimes }})</template>
+                </dd>
+              </div>
+            </dl>
+            <div class="mt-3 text-xs text-ink-2">
+              <strong class="text-ink">{{ L.scrutin.sansVoteTitre }}</strong> :
+              <template v-if="t.sans_vote_enregistre === null">{{ L.scrutin.sansVoteIndisponible }}</template>
+              <template v-else-if="t.sans_vote_enregistre === 0">0.</template>
+              <template v-else>{{ L.scrutin.sansVote(nombre(t.sans_vote_enregistre)) }}</template>
+            </div>
+            <p
+              v-if="causes.length"
+              class="mt-2 text-xs text-ink-2"
+            >
+              {{ L.scrutin.parmiNonVotants }}
+              <template
+                v-for="([code, n], i) in causes"
+                :key="code"
+              >
+                <strong>{{ nombre(n) }}</strong> {{ (n === 1 ? L.scrutin.causesUn[code] : L.scrutin.causes[code]) ?? code }}<template v-if="i < causes.length - 1">, </template>
+              </template>.
+            </p>
+          </section>
+
+          <div class="aide mb-6">
+            <details>
+              <summary>{{ L.scrutin.differenceQuestion }}</summary>
+              <p>{{ L.scrutin.differenceReponse }}</p>
+              <p class="text-sm">{{ L.scrutin.nonVotantsNote }}</p>
+              <p class="text-sm">
+                {{ L.scrutin.positionsNote }}
+                {{ L.scrutin.suffragesOfficiels(nombre(t.suffrages_exprimes)) }}
+              </p>
+            </details>
+          </div>
+        </div>
+
+        <section
+          class="mb-6"
+          aria-labelledby="titre-groupes"
+        >
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="titre-groupes"
+              class="text-xl font-extrabold"
+            >
+              {{ L.scrutin.groupesTitre }}
+            </h2>
+            <div
+              class="flex gap-1 rounded-full bg-surface-alt p-1"
+              role="group"
+              :aria-label="L.scrutin.affichage"
+            >
+              <button
+                v-for="m in (['cartes', 'tableau'] as const)"
+                :key="m"
+                type="button"
+                class="min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold"
+                :class="affichage === m ? 'bg-accent text-on-accent' : 'text-accent-600'"
+                :aria-pressed="affichage === m"
+                @click="affichage = m"
+              >
+                {{ L.scrutin[m] }}
+              </button>
+            </div>
+          </div>
+          <p class="mb-1 text-xs text-ink-2">{{ L.scrutin.groupesNote }}</p>
+          <p class="mb-3 text-xs text-ink-2">
+            {{ L.scrutin.definition }}
+            <RouterLink
+              to="/methodologie"
               class="font-semibold"
-              :class="STYLES_VOTE[s.type].texte"
-            >
-              {{ s.label }}
-            </dt>
-            <dd class="font-mono">
-              <template v-if="s.sur">{{ L.scrutin.sur(nombre(s.n), nombre(exprimes), s.note) }}</template>
-              <template v-else>{{ nombre(s.n) }} ({{ L.scrutin.horsExprimes }})</template>
-            </dd>
-          </div>
-        </dl>
-        <div class="mt-3 text-xs text-ink-2">
-          <strong class="text-ink">{{ L.scrutin.sansVoteTitre }}</strong> :
-          <template v-if="t.sans_vote_enregistre === null">{{ L.scrutin.sansVoteIndisponible }}</template>
-          <template v-else-if="t.sans_vote_enregistre === 0">0.</template>
-          <template v-else>{{ L.scrutin.sansVote(nombre(t.sans_vote_enregistre)) }}</template>
-        </div>
-        <p
-          v-if="causes.length"
-          class="mt-2 text-xs text-ink-2"
-        >
-          {{ L.scrutin.parmiNonVotants }}
-          <template
-            v-for="([code, n], i) in causes"
-            :key="code"
-          >
-            <strong>{{ nombre(n) }}</strong> {{ (n === 1 ? L.scrutin.causesUn[code] : L.scrutin.causes[code]) ?? code }}<template v-if="i < causes.length - 1">, </template>
-          </template>.
-        </p>
-      </section>
-
-      <div class="aide mb-6">
-        <details>
-          <summary>{{ L.scrutin.differenceQuestion }}</summary>
-          <p>{{ L.scrutin.differenceReponse }}</p>
-          <p class="text-sm">{{ L.scrutin.nonVotantsNote }}</p>
-          <p class="text-sm">
-            {{ L.scrutin.positionsNote }}
-            {{ L.scrutin.suffragesOfficiels(nombre(t.suffrages_exprimes)) }}
+            >{{ L.nav.methodologie }}</RouterLink>
           </p>
-        </details>
-      </div>
-
-      <section
-        class="mb-6"
-        aria-labelledby="titre-groupes"
-      >
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <h2
-            id="titre-groupes"
-            class="text-xl font-extrabold"
+          <p
+            v-if="scrutin.donnees.value.groupes.some((g) => g.groupe_id === null)"
+            class="card mb-2 px-4 py-3 text-xs text-ink-2"
           >
-            {{ L.scrutin.groupesTitre }}
-          </h2>
-          <div
-            class="flex gap-1 rounded-full bg-surface-alt p-1"
-            role="group"
-            :aria-label="L.scrutin.affichage"
-          >
-            <button
-              v-for="m in (['cartes', 'tableau'] as const)"
-              :key="m"
-              type="button"
-              class="min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold"
-              :class="affichage === m ? 'bg-accent text-on-accent' : 'text-accent-600'"
-              :aria-pressed="affichage === m"
-              @click="affichage = m"
-            >
-              {{ L.scrutin[m] }}
-            </button>
+            {{ L.scrutin.groupeNonIdentifieNote }}
+          </p>
+          <!-- v-show : les cartes dépliées le restent quand on passe par le tableau. -->
+          <div v-show="affichage === 'cartes'">
+            <GroupeRow
+              v-for="g in scrutin.donnees.value.groupes"
+              :key="`${scrutin.donnees.value.id}-${g.rang}`"
+              :groupe="g"
+              :sigle="infosGroupe(g.groupe_id).sigle"
+              :libelle="infosGroupe(g.groupe_id).libelle"
+              :votes="votesParRang.get(g.rang) ?? []"
+              :mises-au-point="scrutin.donnees.value.mises_au_point.filter((m) => m.groupe_rang === g.rang)"
+              :deputes="deputes"
+              @ouvrir="chargerNomsDeputes"
+            />
           </div>
-        </div>
-        <p class="mb-1 text-xs text-ink-2">{{ L.scrutin.groupesNote }}</p>
-        <p class="mb-3 text-xs text-ink-2">
-          {{ L.scrutin.definition }}
-          <RouterLink
-            to="/methodologie"
-            class="font-semibold"
-          >{{ L.nav.methodologie }}</RouterLink>
-        </p>
-        <p
-          v-if="scrutin.donnees.value.groupes.some((g) => g.groupe_id === null)"
-          class="card mb-2 px-4 py-3 text-xs text-ink-2"
-        >
-          {{ L.scrutin.groupeNonIdentifieNote }}
-        </p>
-        <!-- v-show : les cartes dépliées le restent quand on passe par le tableau. -->
-        <div v-show="affichage === 'cartes'">
-          <GroupeRow
-            v-for="g in scrutin.donnees.value.groupes"
-            :key="`${scrutin.donnees.value.id}-${g.rang}`"
-            :groupe="g"
-            :sigle="infosGroupe(g.groupe_id).sigle"
-            :libelle="infosGroupe(g.groupe_id).libelle"
-            :votes="votesParRang.get(g.rang) ?? []"
-            :mises-au-point="scrutin.donnees.value.mises_au_point.filter((m) => m.groupe_rang === g.rang)"
-            :deputes="deputes"
-            @ouvrir="chargerNomsDeputes"
+          <TableauGroupes
+            v-if="affichage === 'tableau'"
+            :groupes="scrutin.donnees.value.groupes"
+            :noms="groupes"
           />
-        </div>
-        <TableauGroupes
-          v-if="affichage === 'tableau'"
-          :groupes="scrutin.donnees.value.groupes"
-          :noms="groupes"
-        />
-      </section>
+        </section>
+      </div>
 
       <MisesAuPointTable
         v-if="scrutin.donnees.value.mises_au_point.length"
